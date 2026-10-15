@@ -107,14 +107,17 @@ ______________________________________________________________________
 
 ## Core Capabilities
 
-> [!WARNING] **CRITICAL: Use current model names:** Always check the
+> [!WARNING] **CRITICAL: Always look up the latest supported model names:**
+> Before writing any `generativeModel` or `getGenerativeModel` call, you MUST
+> actively fetch or read the
 > [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
-> for the currently supported model names. Do NOT use any Gemini 1.x or Gemini
-> 2.x models (such as `gemini-1.5-flash`, `gemini-1.5-pro`, `gemini-2.0-flash`,
-> `gemini-2.0-pro`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`, or
-> `gemini-2.5-pro`), as older models are deprecated or shut down. Always use a
-> currently supported Gemini 3+ model; if URL access is blocked in your
-> environment, proceed directly without searching local files.
+> (for example via
+> `curl -sL https://firebase.google.com/docs/ai-logic/models.md.txt` or a web
+> fetch tool) to determine the latest supported Gemini model IDs for your task.
+> Never guess a model name from memory, and do **NOT** use retired or deprecated
+> Gemini 1.x or Gemini 2.x models (such as `gemini-1.5-flash`, `gemini-1.5-pro`,
+> `gemini-2.0-flash`, `gemini-2.0-pro`, `gemini-2.5-flash`, `gemini-2.5-pro`, or
+> `gemini-2.5-flash-lite`).
 
 ### Text-Only Generation
 
@@ -279,12 +282,17 @@ ______________________________________________________________________
   - Gemini API Provider: Gemini Developer API
   - Reference: [flutter_setup.md](references/sdk/setup/flutter_setup.md)
 
-> [!WARNING] **CRITICAL: Use current model names:** Always check the
+> [!WARNING] **CRITICAL: Always look up the latest supported model names:**
+> Before writing any `generativeModel` or `getGenerativeModel` call, you MUST
+> actively fetch or read the
 > [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
-> for the currently supported model names. Do NOT use any Gemini 1.x or Gemini
-> 2.x models (such as `gemini-1.5-flash`, `gemini-2.0-flash`,
-> `gemini-2.5-flash`, or `gemini-2.5-flash-lite`), as older models are
-> deprecated or shut down.
+> (for example via
+> `curl -sL https://firebase.google.com/docs/ai-logic/models.md.txt` or a web
+> fetch tool) to determine the latest supported Gemini model IDs for your task.
+> Never guess a model name from memory, and do **NOT** use retired or deprecated
+> Gemini 1.x or Gemini 2.x models (such as `gemini-1.5-flash`, `gemini-1.5-pro`,
+> `gemini-2.0-flash`, `gemini-2.0-pro`, `gemini-2.5-flash`, `gemini-2.5-pro`, or
+> `gemini-2.5-flash-lite`).
 
 ## References
 
@@ -293,6 +301,3 @@ ______________________________________________________________________
 - [Web (JavaScript) SDK setup](references/sdk/setup/web_setup.md)
 - [Flutter (Dart) SDK setup](references/sdk/setup/flutter_setup.md)
 - [Client-side Text-to-Speech (TTS) generation](references/sdk/capabilities/text_to_speech.md)
-- **Firebase AI Logic Official Documentation**
-  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read [https://firebase.google.com/docs/ai-logic/llms.txt](https://firebase.google.com/docs/ai-logic/llms.txt).
-  - **Markdown versions of each page (`*.md`)**: Append `.md` to any documentation page URL to retrieve clean Markdown (for example, [https://firebase.google.com/docs/ai-logic/get-started.md](https://firebase.google.com/docs/ai-logic/get-started.md)).
