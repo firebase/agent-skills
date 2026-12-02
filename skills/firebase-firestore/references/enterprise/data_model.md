@@ -15,19 +15,24 @@ values. Each document is identified by a name. A document can contain complex
 nested objects in addition to basic data types like strings, numbers, and
 booleans. Documents are limited to a maximum size of 1 MiB.
 
-Example document (e.g., in a `users` collection): `json { "first": "Ada"
-"last": "Lovelace", "born": 1815 }`
+Example document (e.g., in a `users` collection):
+
+```json
+{ "first": "Ada", "last": "Lovelace", "born": 1815 }
+```
 
 ### Collections
 
 Documents live in **collections**, which are containers for your documents. For
 example, you could have a `users` collection to contain your various users, each
-represented by a document. * Collections can only contain documents. They cannot
-directly contain raw fields with values, and they cannot contain other
-collections. * Documents within a collection can contain different fields. * You
-don't need to "create" or "delete" collections explicitly. After you create the
-first document in a collection, the collection exists. If you delete all of the
-documents in a collection, the collection no longer exists.
+represented by a document.
+
+- Collections can only contain documents. They cannot directly contain raw
+  fields with values, and they cannot contain other collections.
+- Documents within a collection can contain different fields.
+- You don't need to "create" or "delete" collections explicitly. After you create
+  the first document in a collection, the collection exists. If you delete all
+  of the documents in a collection, the collection no longer exists.
 
 ### Subcollections
 
@@ -40,7 +45,7 @@ Data path example: `users/user1/messages/message1`
 
 ## Collection Group Support
 
-A **collection group** consists of all collections with the same ID. By default
+A **collection group** consists of all collections with the same ID. By default,
 queries retrieve results from a single collection in your database. Use a
 collection group query to retrieve documents from a collection group instead of
 from a single collection.
@@ -59,8 +64,14 @@ the `reviews` collection group.
 ### Examples
 
 **Standard Query** (Single Collection): Find all 5-star reviews for a specific
-landmark. `javascript
-db.collection('landmarks/golden_gate_bridge/reviews').where('rating', '==', 5)`
+landmark.
+
+```kotlin
+db.collection("landmarks/golden_gate_bridge/reviews").whereEqualTo("rating", 5)
+```
 
 **Collection Group Query**: Find all 5-star reviews across *all* landmarks.
-`javascript db.collectionGroup('reviews').where('rating', '==', 5)`
+
+```kotlin
+db.collectionGroup("reviews").whereEqualTo("rating", 5)
+```
