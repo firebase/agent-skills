@@ -122,3 +122,9 @@ responsive to user segments.
   them to the local UI/Logic.
 - **Template Management**: Use the Firebase CLI to version-control, get, and
   deploy your config JSON files.
+
+## References
+
+- **Firebase Remote Config Official Documentation**
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read [https://firebase.google.com/docs/remote-config/llms.txt](https://firebase.google.com/docs/remote-config/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any documentation page URL to retrieve clean Markdown (for example, [https://firebase.google.com/docs/remote-config/get-started.md](https://firebase.google.com/docs/remote-config/get-started.md)).

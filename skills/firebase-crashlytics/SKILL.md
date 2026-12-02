@@ -46,3 +46,6 @@ consult the documentation for your platform.
   [Customize Crash Reports for Apple Platforms](https://firebase.google.com/docs/crashlytics/ios/customize-crash-reports.md)
 - **Web**:
   [Customize Crash Reports for Web](https://firebase.google.com/docs/crashlytics/web/customize-crash-reports.md)
+- **Firebase Crashlytics Official Documentation**
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read [https://firebase.google.com/docs/crashlytics/llms.txt](https://firebase.google.com/docs/crashlytics/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any documentation page URL to retrieve clean Markdown (for example, [https://firebase.google.com/docs/crashlytics/get-started.md](https://firebase.google.com/docs/crashlytics/get-started.md)).

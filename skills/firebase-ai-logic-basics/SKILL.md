@@ -287,9 +287,11 @@ ______________________________________________________________________
 
 ## References
 
-[Android (Kotlin) SDK usage patterns](references/usage_patterns_android.md)
-[iOS SDK code examples and usage patterns](references/ios_setup.md)
-[Web SDK setup, code examples, and usage patterns](references/usage_patterns_web.md)
-
-[Flutter SDK code examples and usage patterns](references/flutter_setup.md)
-[Client-side Text-to-Speech (TTS) generation](references/tts_generation.md)
+- [Android (Kotlin) SDK usage patterns](references/usage_patterns_android.md)
+- [iOS SDK code examples and usage patterns](references/ios_setup.md)
+- [Web SDK setup, code examples, and usage patterns](references/usage_patterns_web.md)
+- [Flutter SDK code examples and usage patterns](references/flutter_setup.md)
+- [Client-side Text-to-Speech (TTS) generation](references/tts_generation.md)
+- **Firebase AI Logic Official Documentation**
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read [https://firebase.google.com/docs/ai-logic/llms.txt](https://firebase.google.com/docs/ai-logic/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any documentation page URL to retrieve clean Markdown (for example, [https://firebase.google.com/docs/ai-logic/get-started.md](https://firebase.google.com/docs/ai-logic/get-started.md)).
