@@ -123,6 +123,15 @@ Enable other providers in the Firebase Console.
 
 **iOS (Swift)** See [references/ios_setup.md](references/ios_setup.md).
 
+**Better Auth** If the app uses [Better Auth](https://www.better-auth.com) for
+sessions, the community plugin
+[`better-auth-firebase-auth`](https://www.npmjs.com/package/better-auth-firebase-auth)
+verifies Firebase ID tokens on the server and creates Better Auth sessions for
+phone, Google and email/password sign-in. To store Better Auth's users and
+sessions in Firestore too, use the
+[`better-auth-firestore`](https://www.npmjs.com/package/better-auth-firestore)
+adapter. Both are listed in Better Auth's community plugins and adapters docs.
+
 ### 3. Security Rules
 
 Secure your data using `request.auth` in Firestore/Storage rules.
