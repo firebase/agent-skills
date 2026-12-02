@@ -55,7 +55,10 @@ properties; you can also define custom events and properties.
 To learn how to customize event logging and configure advanced behaviors,
 consult the documentation for your platform.
 
-*   **Android**:
-    [Get started with Google Analytics for Android](https://firebase.google.com/docs/analytics/android/get-started)
-*   **iOS**:
-    [Get started with Google Analytics for iOS+](https://firebase.google.com/docs/analytics/ios/get-started)
+- **Android**:
+  [Get started with Google Analytics for Android](https://firebase.google.com/docs/analytics/android/get-started)
+- **iOS**:
+  [Get started with Google Analytics for iOS+](https://firebase.google.com/docs/analytics/ios/get-started)
+- **Google Analytics for Firebase Official Documentation**
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read [https://firebase.google.com/docs/analytics/llms.txt](https://firebase.google.com/docs/analytics/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any documentation page URL to retrieve clean Markdown (for example, [https://firebase.google.com/docs/analytics/get-started.md](https://firebase.google.com/docs/analytics/get-started.md)).

@@ -94,3 +94,9 @@ For other backend or secret flags (`backends:get`, `backends:delete`, etc.), run
 
 See [Emulation](references/emulation.md) for more information on how to test
 your app locally using the Firebase Local Emulator Suite.
+
+## References
+
+- **Firebase App Hosting Official Documentation**
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read [https://firebase.google.com/docs/app-hosting/llms.txt](https://firebase.google.com/docs/app-hosting/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any documentation page URL to retrieve clean Markdown (for example, [https://firebase.google.com/docs/app-hosting/get-started.md](https://firebase.google.com/docs/app-hosting/get-started.md)).
