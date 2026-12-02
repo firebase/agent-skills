@@ -1,7 +1,7 @@
 {
   "name": "firebase",
   "displayName": "Firebase",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "description": "The official Firebase Cursor plugin. Prototype, build, and run modern apps with Firebase's backend and AI infrastructure.",
   "author": {
     "name": "Firebase",
@@ -20,7 +20,8 @@
     "storage",
     "ailogic",
     "backend",
-    "cloud-services"
+    "cloud-services",
+    "analytics"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
