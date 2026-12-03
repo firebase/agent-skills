@@ -22,8 +22,8 @@ Firebase".
 
 It supports the two Gemini API providers:
 
-- **Gemini Developer API**: It has a free tier ideal for prototyping, and
-  pay-as-you-go for production
+- **Gemini Developer API**: The default provider; has a free tier and
+  pay-as-you-go pricing
 - **Agent Platform Gemini API** (formerly branded Vertex AI): Ideal for scale
   with enterprise-grade production readiness, requires Blaze pricing plan
 
