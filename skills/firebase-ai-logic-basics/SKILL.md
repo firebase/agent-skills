@@ -323,3 +323,9 @@ ______________________________________________________________________
 - [Web (JavaScript) SDK setup](references/sdk/setup/web_setup.md)
 - [Flutter (Dart) SDK setup](references/sdk/setup/flutter_setup.md)
 - [Client-side Text-to-Speech (TTS) generation](references/sdk/capabilities/text_to_speech.md)
+- **Firebase AI Logic Official Documentation**
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read
+    [https://firebase.google.com/docs/ai-logic/llms.txt](https://firebase.google.com/docs/ai-logic/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any
+    documentation page URL to retrieve clean Markdown (for example,
+    [https://firebase.google.com/docs/ai-logic/get-started.md](https://firebase.google.com/docs/ai-logic/get-started.md)).
