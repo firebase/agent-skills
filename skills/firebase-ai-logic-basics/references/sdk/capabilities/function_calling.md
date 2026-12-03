@@ -156,17 +156,18 @@ wraps your results for the follow-up turn:
 import 'package:firebase_ai/firebase_ai.dart';
 
 // Step 1: the app-side function the model can ask you to run.
-Future<Map<String, Object?>> fetchWeather(String city) async {
+Future<Map<String, Object?>> fetchWeather(String city, String date) async {
   // TODO(developer): Call a real weather API. Hardcoded for demo purposes.
-  return {'city': city, 'tempC': 22, 'conditions': 'Sunny'};
+  return {'city': city, 'date': date, 'tempC': 22, 'conditions': 'Sunny'};
 }
 
 // Step 2: describe the function to the model.
 final fetchWeatherTool = FunctionDeclaration(
   'fetchWeather',
-  'Get the current weather conditions for a given city.',
+  'Get the weather conditions for a given city on a given date.',
   parameters: {
-    'city': Schema.string(description: 'The city and state/country, e.g. New York, NY'),
+    'city': Schema.string(description: 'The city and state/country, e.g. Boston, MA'),
+    'date': Schema.string(description: 'The date to fetch weather for, in YYYY-MM-DD format'),
   },
 );
 
@@ -181,14 +182,15 @@ Future<String> askWeather() async {
   // Step 4: send the prompt in a chat session and run any requested call(s).
   final chat = model.startChat();
   var response = await chat.sendMessage(
-    Content.text('What is the weather in New York?'),
+    Content.text('What was the weather in Boston on October 17, 2024?'),
   );
 
   final functionResponses = <FunctionResponse>[];
   for (final functionCall in response.functionCalls) {
     if (functionCall.name == 'fetchWeather') {
       final city = functionCall.args['city']! as String;
-      final functionResult = await fetchWeather(city);
+      final date = functionCall.args['date']! as String;
+      final functionResult = await fetchWeather(city, date);
       functionResponses.add(
         FunctionResponse(functionCall.name, functionResult, id: functionCall.id),
       );

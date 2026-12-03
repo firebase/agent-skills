@@ -126,6 +126,7 @@ final response = await model.generateContent([
 
 Cloud Storage for Firebase URL (Agent Platform Gemini API provider only): use
 `FileData('image/jpeg', 'gs://bucket-name/path/image.jpg')` in place of the
-`InlineDataPart` inside `Content.multi` (see
-[Include large files using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt)
-for required setup and permissions).
+`InlineDataPart` inside `Content.multi`.
+
+See the documentation to learn about required setup and permissions for
+[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt).

@@ -1,7 +1,7 @@
 # Flutter Setup for Firebase AI Logic
 
 Official documentation:
-[Get started with Firebase AI Logic on Flutter](https://firebase.google.com/docs/ai-logic/get-started.md.txt?platform=flutter)
+[Get started with Firebase AI Logic on Flutter](https://firebase.google.com/docs/ai-logic/get-started.md.txt)
 
 This guide covers how to integrate Firebase AI Logic (Gemini API) into your
 Flutter applications.
@@ -33,13 +33,13 @@ Add the necessary Firebase packages with `flutter pub add` so `pub` resolves the
 latest compatible versions:
 
 ```bash
-flutter pub add firebase_core firebase_auth firebase_app_check firebase_ai
+flutter pub add firebase_core firebase_app_check firebase_ai
 ```
 
-Always add `firebase_auth` and `firebase_app_check` alongside `firebase_ai`: the
-SDK picks up `FirebaseAuth.instance` and `FirebaseAppCheck.instance`
-automatically from the `FirebaseApp`, and Firebase AI Logic requires App Check
-when enforced (see [App Check Debug Provider](#app-check-debug-provider) below).
+Always add `firebase_app_check` alongside `firebase_ai`: the SDK picks up
+`FirebaseAppCheck.instance` automatically from the `FirebaseApp`, and Firebase
+AI Logic requires App Check to be enforced (see
+[App Check Debug Provider](#app-check-debug-provider) below).
 
 ## Initialization
 
@@ -69,15 +69,6 @@ Use `FirebaseAI.googleAI` for the **Gemini Developer API**.
 > to determine a currently supported model ID before writing code. Never guess a
 > model name from memory, and do **NOT** use retired or deprecated models—always
 > consult the official models documentation above.
-
-> [!IMPORTANT] **Choose the Right API Provider:** Always use
-> `FirebaseAI.googleAI` (Gemini Developer API) as the default for prototyping
-> and standard use. Avoid using the Agent Platform Gemini API (formerly branded
-> Vertex AI) unless the app and business use case specifically require
-> enterprise-grade scalability or data residency requirements. Note that the
-> Gemini Developer API *usually does not* require the Firebase project to be on
-> the pay-as-you-go Blaze pricing plan; however, the Agent Platform Gemini API
-> does require the Blaze plan.
 
 ### Text Generation
 
@@ -112,8 +103,9 @@ default location, and `FirebaseAI.vertexAI()` was deprecated in `v3.15.0` /
 ## App Check Debug Provider
 
 For production builds, configure the official attestation providers (Play
-Integrity, App Attest or DeviceCheck, and reCAPTCHA Enterprise) by consulting
-[App Check for Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
+Integrity, App Attest or DeviceCheck, and reCAPTCHA Enterprise). Learn more
+about
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
 
 For App Check debug tokens during local development and CI/CD, activate the
 debug providers right after `Firebase.initializeApp()` (the `firebase_app_check`
@@ -142,9 +134,11 @@ await FirebaseAppCheck.instance.activate(
   `AppleProvider.debug`) still appear in many examples but are deprecated.
 - Only use the debug providers in debug builds, as gated by `kDebugMode` above.
 - **App Check enforcement and replay protection**: Firebase AI Logic requires
-  Firebase App Check to be enforced; if App Check is not configured in your app
-  and enforced in the Firebase console, requests fail with `HTTP 403`. In
-  addition, when **replay protection** is enforced, pass
+  Firebase App Check to be enforced (learn about
+  [using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt));
+  if App Check is not configured in your app and enforced in the Firebase
+  console, requests fail with `HTTP 403`. In addition, when **replay
+  protection** is enforced, the request MUST pass
   `useLimitedUseAppCheckTokens: true` on the very first
   `FirebaseAI.googleAI(...)` (or `FirebaseAI.agentPlatform(...)`) call for a
   `FirebaseApp` so the SDK fetches limited-use tokens.
