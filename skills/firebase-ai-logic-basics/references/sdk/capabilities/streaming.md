@@ -16,9 +16,9 @@ otherwise identical to plain text generation.
 
 Each item yielded by the stream is a partial `GenerateContentResponse` whose
 `text` holds only the newly generated tokens; append the chunks in order to
-build the full answer. A chunk's `text` is optional on Android, iOS and Flutter,
-so guard against `null` or `nil` before appending. `candidateCount` is not
-applicable when streaming.
+build the full answer. A chunk's `text` is optional on Android, iOS, and
+Flutter, so guard against `null` or `nil` before appending. `candidateCount` is
+not applicable when streaming.
 
 Streaming also works for multimodal input: pass the same file parts (image,
 audio, video, PDF) you would give `generateContent` to `generateContentStream`.
