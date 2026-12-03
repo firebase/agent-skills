@@ -81,10 +81,11 @@ match on the expected case; the function result is also a `JSONObject`:
 import FirebaseAILogic
 
 // Step 1: the app-side function the model can ask you to run.
-func fetchWeather(city: String) -> JSONObject {
+func fetchWeather(city: String, date: String) -> JSONObject {
   // TODO(developer): Call a real weather API. Hardcoded for demo purposes.
   return [
     "city": .string(city),
+    "date": .string(date),
     "tempC": .number(22),
     "conditions": .string("Sunny")
   ]
@@ -93,10 +94,13 @@ func fetchWeather(city: String) -> JSONObject {
 // Step 2: describe the function to the model.
 let fetchWeatherDeclaration = FunctionDeclaration(
   name: "fetchWeather",
-  description: "Get the current weather conditions for a given city.",
+  description: "Get the weather conditions for a given city on a given date.",
   parameters: [
     "city": .string(
-      description: "The city and state/country, e.g. New York, NY"
+      description: "The city and state/country, e.g. Boston, MA"
+    ),
+    "date": .string(
+      description: "The date to fetch weather for, in YYYY-MM-DD format"
     )
   ]
 )
@@ -110,19 +114,20 @@ let model = FirebaseAI.firebaseAI(backend: .googleAI()).generativeModel(
 
 // Step 4: in your task, send the prompt in a chat session and run any requested call.
 let chat = model.startChat()
-let response = try await chat.sendMessage("What is the weather in New York?")
+let response = try await chat.sendMessage("What was the weather in Boston on October 17, 2024?")
 
 var functionResponses = [FunctionResponsePart]()
 for functionCall in response.functionCalls {
   print("Model requested function: \(functionCall.name) with args: \(functionCall.args)")
   if functionCall.name == "fetchWeather" {
     // TODO(developer): Handle invalid arguments.
-    guard case let .string(city) = functionCall.args["city"] else {
-      fatalError("Missing or invalid 'city' argument in function call.")
+    guard case let .string(city) = functionCall.args["city"],
+          case let .string(date) = functionCall.args["date"] else {
+      fatalError("Missing or invalid 'city' or 'date' argument in function call.")
     }
     functionResponses.append(FunctionResponsePart(
       name: functionCall.name,
-      response: fetchWeather(city: city)
+      response: fetchWeather(city: city, date: date)
     ))
   }
   // TODO(developer): Handle other potential function calls, if any.
