@@ -22,7 +22,7 @@ regardless of the Gemini API provider.
 > for the currently supported Gemini Nano Banana model names.
 
 - **Model**: Use a dedicated Gemini Nano Banana model. General-use Gemini models
-  do not generate images. Do NOT use Imagen models. They are shut down.
+  do not generate images. Do NOT use Imagen models (they are all shut down).
   [Migrate any Imagen code to use Gemini Nano Banana models.](https://firebase.google.com/docs/ai-logic/imagen-models-migration.md.txt)
   Every snippet below uses the placeholder `<latest_supported_image_model>`;
   replace it with an applicable Gemini Nano Banana model from the models page.
