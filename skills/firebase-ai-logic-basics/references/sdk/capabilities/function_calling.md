@@ -71,3 +71,77 @@ lifecycleScope.launch {
     }
 }
 ```
+
+## iOS (Swift)
+
+Function arguments arrive as a `JSONObject` (`[String: JSONValue]`), so pattern
+match on the expected case; the function result is also a `JSONObject`:
+
+```swift
+import FirebaseAILogic
+
+// Step 1: the app-side function the model can ask you to run.
+func fetchWeather(city: String, date: String) -> JSONObject {
+  // TODO(developer): Call a real weather API. Hardcoded for demo purposes.
+  return [
+    "city": .string(city),
+    "date": .string(date),
+    "tempC": .number(22),
+    "conditions": .string("Sunny")
+  ]
+}
+
+// Step 2: describe the function to the model.
+let fetchWeatherDeclaration = FunctionDeclaration(
+  name: "fetchWeather",
+  description: "Get the weather conditions for a given city on a given date.",
+  parameters: [
+    "city": .string(
+      description: "The city and state/country, e.g. Boston, MA"
+    ),
+    "date": .string(
+      description: "The date to fetch weather for, in YYYY-MM-DD format"
+    )
+  ]
+)
+
+// Step 3: provide the declaration when creating the model.
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+let model = FirebaseAI.firebaseAI(backend: .googleAI()).generativeModel(
+  modelName: "<latest_supported_model>",
+  tools: [.functionDeclarations([fetchWeatherDeclaration])]
+)
+
+// Step 4: in your task, send the prompt in a chat session and run any requested call.
+let chat = model.startChat()
+let response = try await chat.sendMessage("What was the weather in Boston on October 17, 2024?")
+
+var functionResponses = [FunctionResponsePart]()
+for functionCall in response.functionCalls {
+  print("Model requested function: \(functionCall.name) with args: \(functionCall.args)")
+  if functionCall.name == "fetchWeather" {
+    // TODO(developer): Handle invalid arguments.
+    guard case let .string(city) = functionCall.args["city"],
+          case let .string(date) = functionCall.args["date"] else {
+      fatalError("Missing or invalid 'city' or 'date' argument in function call.")
+    }
+    functionResponses.append(FunctionResponsePart(
+      name: functionCall.name,
+      response: fetchWeather(city: city, date: date)
+    ))
+  }
+  // TODO(developer): Handle other potential function calls, if any.
+}
+
+// Step 5: return the result(s) so the model can write its final answer.
+let finalResponse = try await chat.sendMessage(
+  [ModelContent(role: "user", parts: functionResponses)]
+)
+print(finalResponse.text ?? "No text in response.")
+```
+
+> [!WARNING] **`Tool` was renamed in Firebase iOS SDK 13.0.0.** The top-level
+> `Tool` type is now `GenerativeModel.Tool`, so
+> `let tool = Tool.functionDeclarations([...])` no longer compiles. Pass the
+> array literal `tools: [.functionDeclarations([...])]` as above; it works on
+> both old and new SDK versions.
