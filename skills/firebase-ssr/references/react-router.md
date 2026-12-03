@@ -351,11 +351,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
     });
   }, []);
 
-  return (
-    <AuthContext.Provider value={user}>
-      <Outlet />
-    </AuthContext.Provider>
-  );
+  return <Outlet context={user} />;
 }
 ```
 
