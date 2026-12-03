@@ -185,7 +185,9 @@ snippets for iOS (Swift), Android (Kotlin), and Web.
 > [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
 > for the currently supported image generation (Nano Banana) model names.
 
-- Requires an upgraded Blaze pay-as-you-go billing plan.
+- Requires the Firebase project to be on the pay-as-you-go Blaze pricing plan.
+- See the
+  [Image Generation Guide](references/sdk/capabilities/image_generation.md).
 
 ### Search Grounding with the built in googleSearch tool
 
@@ -353,6 +355,7 @@ ______________________________________________________________________
 - [Structured output (JSON Schema)](references/sdk/capabilities/structured_output.md)
 - [Function calling (tools)](references/sdk/capabilities/function_calling.md)
 - [Search grounding (googleSearch)](references/sdk/capabilities/search_grounding.md)
+- [Image generation (Nano Banana)](references/sdk/capabilities/image_generation.md)
 - [Client-side Text-to-Speech (TTS) generation](references/sdk/capabilities/text_to_speech.md)
 - **Firebase AI Logic Official Documentation**
   - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read
