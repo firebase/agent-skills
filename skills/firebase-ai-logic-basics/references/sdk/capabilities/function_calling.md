@@ -9,27 +9,29 @@ systems. Function calling (also called *tool use*) lets a Gemini model overcome
 stale training data and its inability to query or modify external data: you
 describe your app's functions to the model, the model replies with structured
 arguments when it wants one called, your app executes the function, and you send
-the result back so the model can write its final answer. *Note: Advanced
-workflows like function calling generally require a multi-turn Chat Session to
-handle the back-and-forth execution.* Use it whenever the answer depends on live
-data (prices, weather, inventory), a database lookup, or an action in your app.
+the result back so the model can write its final answer. Function calling
+requires a multi-turn chat session to handle the back-and-forth execution. Use
+it whenever the answer depends on live data (prices, weather, inventory), a
+database lookup, or an action in your app.
 
 ## Configuration
 
 The round trip is the same on every platform:
 
 1. **Write the function** in your app (call an API, query a database, compute a
-   value). It returns a JSON-like map.
-1. **Declare it** with a `FunctionDeclaration` (name, description, parameter
-   schema). Put as much detail as possible in the descriptions; the model uses
-   them to decide which function to call and how to fill the arguments.
+   value). The function should return a JSON-like map.
+1. **Declare the function** with a `FunctionDeclaration` (name, description,
+   parameter schema). Put as much detail as possible in the descriptions; the
+   model uses them to decide which function to call and how to fill the
+   arguments.
 1. **Pass the declaration as a tool** when creating the model.
 1. **Send the prompt in a chat session** and inspect the response's
    `functionCalls`. *The model never calls your function directly* — it returns
-   the function name plus structured arguments, and your app runs it.
-1. **Send a `FunctionResponse` part back** (role `user`) containing your
-   function's output. The model then generates its final natural-language
-   response.
+   the function name plus structured arguments, and your app calls and runs the
+   function.
+1. **Send a `FunctionResponse` part back to the model** (role `user`) containing
+   your function's output. The model then generates its final natural-language
+   response based on the response from the function.
 
 Schema rules for the parameter declaration:
 
@@ -59,8 +61,8 @@ Behavior your app must accommodate:
   https://firebase.google.com/docs/ai-logic/function-calling.md.txt for the
   current model list and the details of `toolConfig`.
 
-This file uses one `fetchWeather(city)` example on every platform so the flow is
-identical across Android, iOS, Flutter and Web.
+This file uses one `fetchWeather(city, date)` example on every platform so the
+flow is identical across Android, iOS, Flutter, and Web.
 
 ## Android (Kotlin)
 
