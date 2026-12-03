@@ -139,19 +139,25 @@ Official documentation:
 [Get started with hybrid inference on Web](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started.md.txt)
 
 On Web, on-device inference uses Chrome's built-in
-[Prompt API](https://developer.chrome.com/docs/extensions/ai/prompt-api) on
-Chrome on Desktop (see the official guide above for current Chrome version and
-hardware requirements). For local development, enable
+[Prompt API](https://developer.chrome.com/docs/ai/prompt-api) on Chrome on
+Desktop (see the official guide above for current Chrome version and hardware
+requirements). For local development, enable
 `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` and restart
 Chrome.
 
 Create the hybrid model with `mode: InferenceMode.PREFER_ON_DEVICE`, call
-`await hybridModel.initializeDeviceModel()` on a user gesture to ensure Gemini
-Nano is downloaded and initialized, then call `generateContent` and inspect
-`result.response.inferenceSource`:
+`initializeDeviceModel()` on or after an end-user interaction (and before the
+first request) to download and initialize Gemini Nano, then call
+`generateContent` and inspect `result.response.inferenceSource`. Downloading the
+on-device model can take several minutes; while it is in progress,
+`PREFER_ON_DEVICE` requests fall back to the cloud-hosted model and
+`ONLY_ON_DEVICE` requests wait for the download to finish:
 
 ```javascript
-import { getGenerativeModel, InferenceMode, InferenceSource } from "firebase/ai";
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, InferenceSource } from "firebase/ai";
+
+// Initialize the Gemini Developer API backend service.
+const ai = getAI(app, { backend: new GoogleAIBackend() });
 
 const hybridModel = getGenerativeModel(ai, {
   mode: InferenceMode.PREFER_ON_DEVICE,

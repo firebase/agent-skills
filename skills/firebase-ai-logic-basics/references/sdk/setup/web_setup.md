@@ -1,7 +1,7 @@
 # Firebase AI Logic on Web (JavaScript)
 
 Official documentation:
-[Get started with Firebase AI Logic on Web](https://firebase.google.com/docs/ai-logic/get-started.md.txt?platform=web)
+[Get started with Firebase AI Logic on Web](https://firebase.google.com/docs/ai-logic/get-started.md.txt)
 
 ## Installation
 
@@ -39,7 +39,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-// Initialize the AI Logic service (defaults to Gemini Developer API)
+// Initialize the Gemini Developer API backend service.
 // Pass useLimitedUseAppCheckTokens: true to enable replay protection:
 const ai = getAI(app, {
   backend: new GoogleAIBackend(),
@@ -59,13 +59,13 @@ location, and `VertexAIBackend` was removed in `firebase@13.0.0`).
 
 ### App Check Enforcement and Replay Protection
 
-Firebase AI Logic requires Firebase App Check to be enforced (see
-[App Check for Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt)).
+Firebase AI Logic requires Firebase App Check to be enforced (learn about
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt)).
 If App Check is not configured in your app and enforced in the Firebase console,
 requests fail with `HTTP 403`.
 
-In addition, when **replay protection** is enforced in App Check, initialize
-`getAI` with `useLimitedUseAppCheckTokens: true`:
+In addition, when **replay protection** is enforced in App Check, the request
+MUST pass `useLimitedUseAppCheckTokens: true` when calling `getAI`:
 
 ```javascript
 const ai = getAI(app, {
@@ -94,8 +94,8 @@ async function generateText(prompt) {
 ## App Check Debug Provider
 
 For production builds, configure the official reCAPTCHA Enterprise attestation
-provider by consulting
-[App Check for Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
+provider. Learn more about
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
 
 App Check debug tokens for local development and CI/CD:
 
