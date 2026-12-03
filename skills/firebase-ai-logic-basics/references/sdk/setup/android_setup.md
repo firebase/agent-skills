@@ -1,7 +1,7 @@
 # Firebase AI Logic on Android (Kotlin)
 
 Official documentation:
-[Get started with Firebase AI Logic on Android](https://firebase.google.com/docs/ai-logic/get-started.md.txt?platform=android)
+[Get started with Firebase AI Logic on Android](https://firebase.google.com/docs/ai-logic/get-started.md.txt)
 
 First, ensure you have initialized the Firebase App (see `firebase-basics`
 skill). Then, initialize the AI Logic service as below
@@ -27,9 +27,6 @@ ______________________________________________________________________
 > ```bash
 > # Find the latest Firebase Android BoM version
 > curl -s https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-bom/maven-metadata.xml | grep -oE '<latest>[^<]+' | cut -d'>' -f2
->
-> # Find the latest firebase-ai version
-> curl -s https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-ai/maven-metadata.xml | grep -oE '<latest>[^<]+' | cut -d'>' -f2
 > ```
 >
 > If the dependency is already declared, fetch the exact resolved version
@@ -111,13 +108,13 @@ is the default location, and `GenerativeBackend.vertexAI()` was removed in
 
 #### App Check Enforcement and Replay Protection on Android
 
-Firebase AI Logic requires Firebase App Check to be enforced (see
-[App Check for Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt)).
+Firebase AI Logic requires Firebase App Check to be enforced (learn about
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt)).
 If App Check is not configured in your app and enforced in the Firebase console,
 requests are rejected with `HTTP 403`.
 
-In addition, when **replay protection** is enforced in App Check, pass
-`useLimitedUseAppCheckTokens = true` when calling `Firebase.ai`:
+In addition, when **replay protection** is enforced in App Check, the request
+MUST pass `useLimitedUseAppCheckTokens = true` when calling `Firebase.ai`:
 
 ```kotlin
 val ai = Firebase.ai(
@@ -173,8 +170,8 @@ ______________________________________________________________________
 ### 3. App Check Debug Provider
 
 For production builds, configure an official Android attestation provider (Play
-Integrity or reCAPTCHA Enterprise) by consulting
-[App Check for Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
+Integrity or reCAPTCHA Enterprise). Learn more about
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
 
 For App Check debug tokens during local development and CI/CD, add the App Check
 debug dependencies in `app/build.gradle.kts` (`debugImplementation` for

@@ -46,6 +46,7 @@ Log.d(TAG, response.text ?: "")
 
 Cloud Storage for Firebase URL (Agent Platform Gemini API provider only): use
 `fileData(uri = "gs://bucket-name/path/image.jpg", mimeType = "image/jpeg")` in
-place of `inlineData(...)` inside the same `content { }` block (see
-[Include large files using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt)
-for required setup and permissions).
+place of `inlineData(...)` inside the same `content { }` block.
+
+See the documentation to learn about required setup and permissions for
+[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt).
