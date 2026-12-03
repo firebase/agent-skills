@@ -145,3 +145,64 @@ print(finalResponse.text ?? "No text in response.")
 > `let tool = Tool.functionDeclarations([...])` no longer compiles. Pass the
 > array literal `tools: [.functionDeclarations([...])]` as above; it works on
 > both old and new SDK versions.
+
+## Flutter (Dart)
+
+Function arguments arrive as `Map<String, Object?>` on `functionCall.args`, and
+`Content.functionResponses` (or `Content.functionResponse` for a single call)
+wraps your results for the follow-up turn:
+
+```dart
+import 'package:firebase_ai/firebase_ai.dart';
+
+// Step 1: the app-side function the model can ask you to run.
+Future<Map<String, Object?>> fetchWeather(String city, String date) async {
+  // TODO(developer): Call a real weather API. Hardcoded for demo purposes.
+  return {'city': city, 'date': date, 'tempC': 22, 'conditions': 'Sunny'};
+}
+
+// Step 2: describe the function to the model.
+final fetchWeatherTool = FunctionDeclaration(
+  'fetchWeather',
+  'Get the weather conditions for a given city on a given date.',
+  parameters: {
+    'city': Schema.string(description: 'The city and state/country, e.g. Boston, MA'),
+    'date': Schema.string(description: 'The date to fetch weather for, in YYYY-MM-DD format'),
+  },
+);
+
+// Step 3: provide the declaration when creating the model.
+// [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+final model = FirebaseAI.googleAI().generativeModel(
+  model: '<latest_supported_model>',
+  tools: [Tool.functionDeclarations([fetchWeatherTool])],
+);
+
+Future<String> askWeather() async {
+  // Step 4: send the prompt in a chat session and run any requested call(s).
+  final chat = model.startChat();
+  var response = await chat.sendMessage(
+    Content.text('What was the weather in Boston on October 17, 2024?'),
+  );
+
+  final functionResponses = <FunctionResponse>[];
+  for (final functionCall in response.functionCalls) {
+    if (functionCall.name == 'fetchWeather') {
+      final city = functionCall.args['city']! as String;
+      final date = functionCall.args['date']! as String;
+      final functionResult = await fetchWeather(city, date);
+      functionResponses.add(
+        FunctionResponse(functionCall.name, functionResult, id: functionCall.id),
+      );
+    }
+  }
+
+  // Step 5: return all function results in a single turn so the model can write its final answer.
+  if (functionResponses.isNotEmpty) {
+    response = await chat.sendMessage(
+      Content.functionResponses(functionResponses),
+    );
+  }
+  return response.text ?? 'No text in response';
+}
+```
