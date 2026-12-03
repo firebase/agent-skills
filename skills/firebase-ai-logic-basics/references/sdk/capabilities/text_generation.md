@@ -81,7 +81,7 @@ Call `getGenerativeModel(ai, { model })` and pass the prompt to
 ```javascript
 import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
 
-// Initialize the AI Logic service (defaults to Gemini Developer API)
+// Initialize the Gemini Developer API backend service.
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 
 // [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
