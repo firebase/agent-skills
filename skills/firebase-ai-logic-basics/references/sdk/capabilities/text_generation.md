@@ -72,3 +72,24 @@ Future<String> generateText(String prompt) async {
   return response.text ?? 'No response';
 }
 ```
+
+## Web (JavaScript)
+
+Call `getGenerativeModel(ai, { model })` and pass the prompt to
+`generateContent(prompt)`. `response.text()` returns the generated text:
+
+```javascript
+import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
+
+// Initialize the Gemini Developer API backend service.
+const ai = getAI(app, { backend: new GoogleAIBackend() });
+
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+const model = getGenerativeModel(ai, { model: "<latest_supported_model>" });
+
+async function generateText(prompt) {
+  const result = await model.generateContent(prompt);
+  const response = result.response;
+  return response.text();
+}
+```

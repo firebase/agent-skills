@@ -132,3 +132,83 @@ if #available(iOS 27.0, macOS 27.0, *) {
 Hybrid on-device inference is not available via Firebase AI Logic on Flutter
 (including Flutter web); the `firebase_ai` package always calls the cloud-hosted
 Gemini API. See https://firebase.google.com/docs/ai-logic/hybrid.md.txt.
+
+## Web (JavaScript)
+
+Official documentation:
+[Get started with hybrid inference on Web](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started.md.txt)
+
+On Web, on-device inference uses Chrome's built-in
+[Prompt API](https://developer.chrome.com/docs/ai/prompt-api) on Chrome on
+Desktop (see the official guide above for current Chrome version and hardware
+requirements). For local development, enable
+`chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` and restart
+Chrome.
+
+Create the hybrid model with `mode: InferenceMode.PREFER_ON_DEVICE`, call
+`initializeDeviceModel()` on or after an end-user interaction (and before the
+first request) to download and initialize Gemini Nano, then call
+`generateContent` and inspect `result.response.inferenceSource`. Downloading the
+on-device model can take several minutes; while it is in progress,
+`PREFER_ON_DEVICE` requests fall back to the cloud-hosted model and
+`ONLY_ON_DEVICE` requests wait for the download to finish:
+
+```javascript
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, InferenceSource } from "firebase/ai";
+
+// Initialize the Gemini Developer API backend service.
+const ai = getAI(app, { backend: new GoogleAIBackend() });
+
+const hybridModel = getGenerativeModel(ai, {
+  mode: InferenceMode.PREFER_ON_DEVICE,
+});
+
+// Call initializeDeviceModel() on or after an end-user interaction (e.g. button click)
+document.querySelector("#generate").addEventListener("click", async () => {
+  await hybridModel.initializeDeviceModel((progress) => {
+    console.log(`On-device model download progress: ${Math.round(progress * 100)}%`);
+  });
+
+  const prompt = "Write a story about a magic backpack.";
+  const result = await hybridModel.generateContent(prompt);
+
+  // Compare with InferenceSource.ON_DEVICE ("on_device") or InferenceSource.IN_CLOUD ("in_cloud")
+  const usedOnDevice = result.response.inferenceSource === InferenceSource.ON_DEVICE;
+  console.log(`Source: ${result.response.inferenceSource} (onDevice=${usedOnDevice})`);
+  console.log(result.response.text());
+});
+```
+
+To override the SDK's default cloud-hosted fallback model or request structured
+output from both paths, configure `inCloudParams` and `onDeviceParams` together
+(when you pass `inCloudParams`, you must also set its `model`; otherwise the SDK
+throws a `NO_MODEL` error):
+
+```javascript
+import { getGenerativeModel, InferenceMode, Schema } from "firebase/ai";
+
+const jsonSchema = Schema.object({
+  properties: { name: Schema.string(), species: Schema.string() },
+});
+
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+const hybridModel = getGenerativeModel(ai, {
+  mode: InferenceMode.PREFER_ON_DEVICE,
+  // Cloud-hosted model settings (overrides the SDK's default cloud model)
+  inCloudParams: {
+    model: "<latest_supported_model>",
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: jsonSchema,
+    },
+  },
+  // On-device model settings (Chrome Prompt API options)
+  onDeviceParams: {
+    promptOptions: { responseConstraint: jsonSchema },
+  },
+});
+```
+
+For enum output use `Schema.enumString({ enum: [...] })` with
+`responseMimeType: "text/x.enum"` in `inCloudParams` and the same schema as the
+`responseConstraint`.
