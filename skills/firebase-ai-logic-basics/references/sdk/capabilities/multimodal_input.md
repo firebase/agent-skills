@@ -85,6 +85,7 @@ print(response.text ?? "No text in response.")
 
 Cloud Storage for Firebase URL (Agent Platform Gemini API provider only): pass
 `FileDataPart(uri: "gs://bucket-name/path/image.jpg", mimeType: "image/jpeg")`
-in place of the `InlineDataPart` (see
-[Include large files using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt)
-for required setup and permissions).
+in place of the `InlineDataPart`.
+
+See the documentation to learn about required setup and permissions for
+[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt).

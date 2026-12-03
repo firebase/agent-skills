@@ -1,7 +1,7 @@
 # Firebase AI Logic iOS Setup Guide
 
 Official documentation:
-[Get started with Firebase AI Logic on Apple platforms](https://firebase.google.com/docs/ai-logic/get-started.md.txt?platform=ios)
+[Get started with Firebase AI Logic on Apple platforms](https://firebase.google.com/docs/ai-logic/get-started.md.txt)
 
 First, ensure you have initialized the Firebase App and added
 `GoogleService-Info.plist` (see `firebase-basics` skill).
@@ -48,13 +48,13 @@ location, and `.vertexAI()` was removed in v13.0.0).
 
 ### App Check Enforcement and Replay Protection
 
-Firebase AI Logic requires Firebase App Check to be enforced (see
-[App Check for Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt)).
+Firebase AI Logic requires Firebase App Check to be enforced (learn about
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt)).
 If App Check is not configured in your app and enforced in the Firebase console,
 requests fail with `HTTP 403`.
 
-In addition, when **replay protection** is enforced in App Check, initialize
-`FirebaseAI` with `useLimitedUseAppCheckTokens: true`:
+In addition, when **replay protection** is enforced in App Check, the request
+MUST pass `useLimitedUseAppCheckTokens: true` when initializing `FirebaseAI`:
 
 ```swift
 let ai = FirebaseAI.firebaseAI(
@@ -140,8 +140,8 @@ struct AIView: View {
 ## 3. App Check Debug Provider
 
 For production builds, configure an official Apple attestation provider (App
-Attest or DeviceCheck) by consulting
-[App Check for Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
+Attest or DeviceCheck). Learn more about
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
 
 For App Check debug tokens during local development and CI/CD, add the
 `FirebaseAppCheck` product to the app target (with the `xcode-project-setup`
