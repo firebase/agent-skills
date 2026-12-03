@@ -18,7 +18,7 @@ queries, and returns a "grounded result" whose Search Suggestions and sources
 
 - **Provider and models**: available with the Gemini Developer API and the Agent
   Platform Gemini API (formerly branded Vertex AI). Check the
-  [supported models list](https://firebase.google.com/docs/ai-logic/grounding-google-search?api=dev#supported-models)
+  [supported models list](https://firebase.google.com/docs/ai-logic/grounding-google-search#supported-models)
   and [the models list](https://firebase.google.com/docs/ai-logic/models.md.txt)
   to pick a supported model (do not use deprecated models).
 - **Enabling it**: pass the Google Search tool in the model's `tools` when you
