@@ -39,11 +39,11 @@ consult the official guides:
 [Analyze audio](https://firebase.google.com/docs/ai-logic/analyze-audio.md.txt),
 [Analyze video](https://firebase.google.com/docs/ai-logic/analyze-video.md.txt),
 and
-[Analyze documents](https://firebase.google.com/docs/ai-logic/analyze-documents.md.txt).
+[Analyze documents (like PDFs)](https://firebase.google.com/docs/ai-logic/analyze-documents.md.txt).
 
-Prompting tips from the official guides: place a single file *before* the text
-prompt, and when sending several images give each an index in the prompt
-(`image 1`, `image 2`, ...) so you and the model can refer to them.
+Prompting tips: place a single file *before* the text prompt, and when sending
+several images give each an index in the prompt (`image 1`, `image 2`, ...) so
+you and the model can refer to them.
 
 ## Android (Kotlin)
 
