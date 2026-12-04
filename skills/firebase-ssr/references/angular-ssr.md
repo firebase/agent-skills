@@ -15,11 +15,10 @@ call `getAuth(app)` plus `await auth.authStateReady()`.
 > headers on standard page navigations unless a **Service Worker** intercepts
 > fetches and appends fresh tokens—serve `/auth-service-worker.js` via `public/`
 > (or `angular.json` `assets`) and register it inside an
-> `isPlatformBrowser(platformId)` guard:
-> `navigator.serviceWorker?.register("/auth-service-worker.js")`. See
+> `isPlatformBrowser(platformId)` guard. See
 > [token-transport.md](token-transport.md) for the complete Service Worker
-> interceptor and the `onIdTokenChanged` cookie alternative (parsing from the
-> `Cookie` header with `SameSite=Lax`/`Strict` and CSRF validation on
+> registration, interceptor, and `onIdTokenChanged` cookie alternative (parsing
+> from the `Cookie` header with `SameSite=Lax`/`Strict` and CSRF validation on
 > mutations—never pass Firebase Admin session cookies into `authIdToken`).
 
 ```typescript
@@ -67,11 +66,21 @@ export class FirebaseSSRService {
 
 ## 2. Firestore Serialization
 
-When bridging server state to the browser via Angular `TransferState` or
-Signals, convert complex instances (`Timestamp`, `GeoPoint`,
-`DocumentReference`) to primitive JS types. Use `isPlatformServer` from
+When bridging Firestore data to the browser via Angular `TransferState`, raw
+`DocumentSnapshot`, `QuerySnapshot`, `Timestamp`, `GeoPoint`, and
+`DocumentReference` instances fail JSON serialization. Store `snapshot.toJSON()`
+in `TransferState` on the server and restore it in the browser with
+`documentSnapshotFromJSON` or `querySnapshotFromJSON` (`firebase@11.10.0+`). For
+static reads without snapshot methods or live updates, map fields to plain
+primitives to keep the transferred payload smaller. Use `isPlatformServer` from
 `@angular/common` to branch between the request-scoped `FirebaseSSRService` and
 the client `FirebaseApp`.
+
+Because Angular services import `./firebase.client` during SSR, keep
+browser-only APIs (`initializeAppCheck`, `getAnalytics`, persistent cache)
+behind `typeof window !== "undefined"` (or `isPlatformBrowser(platformId)` in
+`provideAppInitializer`), and use `clientApp` only in browser branches, never
+for server reads or writes.
 
 ```typescript
 // user.service.ts
@@ -84,18 +93,17 @@ import {
   signal,
 } from "@angular/core";
 import { isPlatformServer } from "@angular/common";
-import { doc, getDoc, getFirestore } from "firebase/firestore";
+import {
+  doc,
+  documentSnapshotFromJSON,
+  getDoc,
+  getFirestore,
+  type DocumentSnapshot,
+} from "firebase/firestore";
 import { app as clientApp } from "./firebase.client";
 import { FirebaseSSRService } from "./firebase-ssr.service";
 
-interface UserData {
-  id: string;
-  name: string;
-  createdAt: string | null;
-  updatedAt: string | null;
-}
-
-const USER_DATA_KEY = makeStateKey<UserData | null>("user_data_SSR");
+const USER_SNAP_KEY = makeStateKey<object | null>("user_snap_ssr");
 
 @Injectable({ providedIn: "root" })
 export class UserService {
@@ -103,42 +111,33 @@ export class UserService {
   private platformId = inject(PLATFORM_ID);
   private ssrContext = inject(FirebaseSSRService);
 
-  // Initialize signal synchronously with server-transferred state if available
-  readonly userData = signal<UserData | null>(
-    this.transferState.get(USER_DATA_KEY, null)
+  // Rehydrate synchronously from TransferState when present in the browser
+  readonly userSnap = signal<DocumentSnapshot | null>(
+    this.restoreFromTransferState()
   );
+
+  private restoreFromTransferState(): DocumentSnapshot | null {
+    const serialized = this.transferState.get(USER_SNAP_KEY, null);
+    if (!serialized) return null;
+    this.transferState.remove(USER_SNAP_KEY);
+    return documentSnapshotFromJSON(getFirestore(clientApp), serialized);
+  }
 
   async fetchUser(userId: string) {
     if (isPlatformServer(this.platformId)) {
       const { db } = await this.ssrContext.initializeApp();
       const docSnap = await getDoc(doc(db, "users", userId));
-      const data = docSnap.data();
 
-      if (data) {
-        const serializableData: UserData = {
-          id: docSnap.id,
-          name: data["name"] as string,
-          createdAt: data["createdAt"]?.toDate().toISOString() ?? null,
-          updatedAt: data["updatedAt"]?.toDate().toISOString() ?? null,
-        };
-
-        this.transferState.set(USER_DATA_KEY, serializableData);
-        this.userData.set(serializableData);
+      if (docSnap.exists()) {
+        this.transferState.set(USER_SNAP_KEY, docSnap.toJSON());
+        this.userSnap.set(docSnap);
       }
-    } else if (!this.userData()) {
+    } else if (this.userSnap()?.id !== userId) {
       // Client navigation fallback when not already in TransferState
-      const db = getFirestore(clientApp);
-      const docSnap = await getDoc(doc(db, "users", userId));
-      const data = docSnap.data();
-
-      if (data) {
-        this.userData.set({
-          id: docSnap.id,
-          name: data["name"] as string,
-          createdAt: data["createdAt"]?.toDate().toISOString() ?? null,
-          updatedAt: data["updatedAt"]?.toDate().toISOString() ?? null,
-        });
-      }
+      const docSnap = await getDoc(
+        doc(getFirestore(clientApp), "users", userId)
+      );
+      this.userSnap.set(docSnap.exists() ? docSnap : null);
     }
   }
 }
@@ -146,10 +145,11 @@ export class UserService {
 
 ## 3. Firebase SQL Connect Serialization
 
-Firebase SQL Connect (aka Firebase Data Connect) returns plain JSON primitives
-over GraphQL, so responses need no manual conversion before entering Signals or
-`TransferState`. Branch on `isPlatformServer` so the server uses a `DataConnect`
-instance bound to `FirebaseServerApp` and the browser uses `clientApp`.
+Firebase SQL Connect (formerly known as Firebase Data Connect) returns plain
+JSON primitives over GraphQL, so responses need no manual conversion before
+entering Signals or `TransferState`. Branch on `isPlatformServer` so the server
+uses a `DataConnect` instance bound to `FirebaseServerApp` and the browser uses
+`clientApp`.
 
 ```typescript
 import {
@@ -311,6 +311,12 @@ For read-only SSR data fetched via Firebase Callable functions, branch with
 Trigger state-mutating callables from explicit user actions rather than `GET`
 SSR renders, using `clientApp` in the browser.
 
+Calling a callable from the server loses native App Check context: the server
+cannot run browser attestation or mint limited-use tokens. Invoke App
+Check-enforced callables from the client when possible (mandatory for
+replay-protected callables using `consumeAppCheckToken: true`), or forward a
+standard `appCheckToken` to `initializeServerApp`.
+
 ```typescript
 import {
   Injectable,
@@ -460,9 +466,11 @@ export class AuthService {
 
 ### Firestore `onSnapshotResume`
 
-Available in **Firebase JS SDK `v11.10.0+`**. Store both plain initial posts (so
-SSR renders populated HTML without layout shift) and `snapshot.toJSON()` in
-`TransferState`, then call `onSnapshotResume` in the browser.
+Available in **Firebase JS SDK `v11.10.0+`**. Store `snapshot.toJSON()` in
+`TransferState` on the server, restore initial render state synchronously in the
+browser with `querySnapshotFromJSON` (or `documentSnapshotFromJSON`), and call
+`onSnapshotResume` to receive live updates without re-fetching the initial
+snapshot.
 
 ```typescript
 // posts.service.ts
@@ -479,22 +487,16 @@ import { isPlatformServer } from "@angular/common";
 import {
   getFirestore,
   onSnapshotResume,
+  querySnapshotFromJSON,
   collection,
   query,
   getDocs,
+  type QuerySnapshot,
 } from "firebase/firestore";
 import { app as clientApp } from "./firebase.client";
 import { FirebaseSSRService } from "./firebase-ssr.service";
 
-interface Post {
-  id: string;
-  title: string;
-}
-
-const INITIAL_POSTS_KEY = makeStateKey<Post[]>("firestore_initial_posts");
-const SNAPSHOT_KEY = makeStateKey<Record<string, unknown> | null>(
-  "firestore_snapshot"
-);
+const SNAPSHOT_KEY = makeStateKey<object | null>("firestore_snapshot");
 
 @Injectable({ providedIn: "root" })
 export class PostService {
@@ -504,12 +506,19 @@ export class PostService {
   private ssrContext = inject(FirebaseSSRService);
   private unsubscribePosts?: () => void;
 
-  readonly posts = signal<Post[]>(
-    this.transferState.get(INITIAL_POSTS_KEY, [])
+  readonly postsSnap = signal<QuerySnapshot | null>(
+    this.restoreFromTransferState()
   );
 
   constructor() {
     this.destroyRef.onDestroy(() => this.stopListening());
+  }
+
+  private restoreFromTransferState(): QuerySnapshot | null {
+    const serialized = this.transferState.get(SNAPSHOT_KEY, null);
+    return serialized
+      ? querySnapshotFromJSON(getFirestore(clientApp), serialized)
+      : null;
   }
 
   stopListening() {
@@ -522,17 +531,9 @@ export class PostService {
       const { db } = await this.ssrContext.initializeApp();
       const q = query(collection(db, "posts"));
       const snapshot = await getDocs(q);
-      const initialPosts: Post[] = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        title: doc.data()["title"] as string,
-      }));
 
-      this.transferState.set(INITIAL_POSTS_KEY, initialPosts);
-      this.transferState.set(
-        SNAPSHOT_KEY,
-        snapshot.toJSON() as Record<string, unknown>
-      );
-      this.posts.set(initialPosts);
+      this.transferState.set(SNAPSHOT_KEY, snapshot.toJSON());
+      this.postsSnap.set(snapshot);
     } else {
       const serializedSnapshot = this.transferState.get(SNAPSHOT_KEY, null);
       if (serializedSnapshot) {
@@ -541,14 +542,7 @@ export class PostService {
         this.unsubscribePosts = onSnapshotResume(
           db,
           serializedSnapshot,
-          (snapshot) => {
-            this.posts.set(
-              snapshot.docs.map((doc) => ({
-                id: doc.id,
-                title: doc.data()["title"] as string,
-              }))
-            );
-          },
+          (snapshot: QuerySnapshot) => this.postsSnap.set(snapshot),
           (err) => console.error("Firestore resume error:", err)
         );
         return () => this.stopListening();

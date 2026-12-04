@@ -7,17 +7,31 @@ loads and reloads). To pass the signed-in user's credentials to
 `initializeServerApp`, attach tokens at the browser/origin level using either a
 **Service Worker** (recommended) or **client cookie syncing**.
 
+> [!NOTE] Prefer keeping authentication on the client. The Firebase Auth JS SDK
+> is built for client-side sessions, and auth-restricted views rarely benefit
+> from SSR caching. Render public data on the server with `initializeServerApp`
+> (omitting `authIdToken`) and load authenticated views in the browser. Add
+> token transport only when initial SSR HTML must include user-specific data.
+
+**CDN caching**: Shared CDNs (including Cloud CDN behind Firebase App Hosting)
+cache `GET` requests carrying `Authorization` headers or request cookies if the
+response sets explicit cache directives (such as `public`, `max-age`, or
+`s-maxage`; only response `Set-Cookie` prevents caching, not request `Cookie`).
+Send `Cache-Control: private, no-store` (or `private, no-cache`) on every
+authenticated SSR response.
+
 ## 1. Service Worker Request Interception (Recommended)
 
 A Service Worker sits between the browser and the network, so it intercepts
-same-origin document navigations, Next.js RSC fetches, Remix loader requests,
-and Server Actions before framework JS boots. Because it has access to Firebase
-Auth's IndexedDB state, it can silently refresh expired 1-hour ID tokens via
-`getIdToken()` before forwarding requests. **Only** attach tokens to safe
-`GET`/`HEAD` navigations and to non-navigation requests originating from a
-controlled same-origin client (`event.clientId` verified via `clients.get()`),
-so cross-site `POST` form navigations or third-party subresource requests are
-never promoted to authenticated `same-origin` requests (preventing CSRF).
+same-origin document navigations, Next.js RSC fetches, React Router loader and
+action requests, and Server Actions before framework JS boots. Because it has
+access to Firebase Auth's IndexedDB state, it can silently refresh expired
+1-hour ID tokens via `getIdToken()` before forwarding requests. **Only** attach
+tokens to safe `GET`/`HEAD` navigations and to non-navigation requests
+originating from a controlled same-origin client (`event.clientId` verified via
+`clients.get()`), so cross-site `POST` form navigations or third-party
+subresource requests are never promoted to authenticated `same-origin` requests
+(preventing CSRF).
 
 > [!NOTE] Bundle the Service Worker (with Vite, esbuild, or Webpack) into your
 > framework's static assets directory (such as `public/auth-service-worker.js`)
@@ -31,11 +45,14 @@ import { getAuth, getIdToken } from "firebase/auth";
 
 declare const self: ServiceWorkerGlobalScope;
 
-const app = initializeApp({
-  apiKey: "...",
-  authDomain: "...",
-  projectId: "...",
-});
+const serializedConfig = new URL(self.location.href).searchParams.get(
+  "firebaseConfig"
+);
+if (!serializedConfig) {
+  throw new Error("Missing firebaseConfig query parameter.");
+}
+
+const app = initializeApp(JSON.parse(serializedConfig));
 const auth = getAuth(app);
 
 // Optional: cached App Check token forwarded from the main thread via postMessage
@@ -148,36 +165,67 @@ self.addEventListener("fetch", (event) => {
 ### Forwarding App Check Tokens (Optional)
 
 `ReCaptchaV3Provider` and `ReCaptchaEnterpriseProvider` require the browser DOM,
-so initialize App Check on the main thread and forward tokens to the active
-Service Worker:
+so guard App Check initialization from running during SSR and forward tokens to
+the active Service Worker. In React 19.3+, mark a Client Component browser-only
+with [`use(browser(...))`](https://react.dev/reference/react-dom/browser) inside
+a `<Suspense fallback={null}>` boundary (on React 18–19.2, omit `use(browser)`
+and `<Suspense>`, since `useEffect` already runs only in the browser; in
+Angular, use `isPlatformBrowser(platformId)`):
 
-```typescript
-import { initializeAppCheck, onTokenChanged, ReCaptchaV3Provider } from "firebase/app-check";
+```tsx
+// AppCheckForwarder.tsx (render inside <Suspense fallback={null}>)
+"use client";
+import { use, useEffect } from "react";
+import { browser } from "react-dom";
+import {
+  initializeAppCheck,
+  onTokenChanged,
+  ReCaptchaV3Provider,
+  type AppCheck,
+} from "firebase/app-check";
 import { app } from "./firebaseClient";
 
-const appCheck = initializeAppCheck(app, {
-  provider: new ReCaptchaV3Provider("RECAPTCHA_SITE_KEY"),
-  isTokenAutoRefreshEnabled: true,
-});
+let appCheck: AppCheck | undefined;
 
-onTokenChanged(appCheck, ({ token }) => {
-  navigator.serviceWorker?.controller?.postMessage({
-    type: "SET_APP_CHECK_TOKEN",
-    token,
-  });
-});
+export function AppCheckForwarder() {
+  use(browser("App Check requires browser APIs."));
+
+  useEffect(() => {
+    appCheck ??= initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider("RECAPTCHA_SITE_KEY"),
+      isTokenAutoRefreshEnabled: true,
+    });
+
+    return onTokenChanged(appCheck, ({ token }) => {
+      navigator.serviceWorker?.controller?.postMessage({
+        type: "SET_APP_CHECK_TOKEN",
+        token,
+      });
+    });
+  }, []);
+
+  return null;
+}
 ```
 
 ### Registering the Service Worker
 
-Register `/auth-service-worker.js` in browser-only code (after hydration or on
-your sign-in page):
+Pass your public `firebaseConfig` in the registration URL query string so the
+Service Worker needs no hardcoded config:
 
-- **Next.js**: Call
-  `navigator.serviceWorker.register("/auth-service-worker.js")` inside a
-  `"use client"` component `useEffect` (e.g., `ClientAuthProvider`).
-- **Remix**: Call `navigator.serviceWorker.register("/auth-service-worker.js")`
-  inside `useEffect` in `app/root.tsx`.
+```typescript
+const swUrl = `/auth-service-worker.js?firebaseConfig=${encodeURIComponent(
+  JSON.stringify(firebaseConfig)
+)}`;
+navigator.serviceWorker?.register(swUrl);
+```
+
+Run this registration in browser-only code (after hydration or on your sign-in
+page):
+
+- **Next.js**: Inside a `"use client"` component `useEffect` (e.g.,
+  `ClientAuthProvider`).
+- **React Router**: Inside `useEffect` in `app/root.tsx`.
 - **Angular SSR**: Serve `/auth-service-worker.js` via `public/` (or
   `angular.json` `assets`) and register inside an
   `isPlatformBrowser(platformId)` guard (e.g., `provideAppInitializer` or root
@@ -208,13 +256,17 @@ export function syncAuthTokenCookie() {
 
 Key trade-offs to account for when using cookie sync:
 
+- **No `HttpOnly` protection**: Cookies written with `document.cookie` are
+  readable by client-side JavaScript and vulnerable to XSS. Moving tokens into
+  `HttpOnly` cookies reduces this exposure but requires server middleware to
+  proxy Firebase Auth token exchanges, verify tokens, and handle refresh cycles.
 - **1-hour token expiration**: Firebase Auth ID tokens expire after 1 hour. If a
   user returns after >1 hour, the first SSR request carries an expired cookie
   until client JS boots, refreshes the ID token, and updates the cookie (trigger
   a soft refresh if the SSR payload needs authenticated data immediately).
 - **CSRF protection**: Because browsers attach cookies automatically, enforce
   `SameSite=Lax` or `Strict` and validate CSRF `Origin`/tokens on state-mutating
-  endpoints (such as Remix `action`s or Next.js `POST` Route Handlers).
+  endpoints (such as React Router `action`s or Next.js `POST` Route Handlers).
 - **Do not use Admin session cookies**: Keep the raw client Firebase Auth ID
   token in the cookie—do not exchange it with
   `adminAuth.createSessionCookie(...)` if passing the value into

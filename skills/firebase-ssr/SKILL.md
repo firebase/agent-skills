@@ -4,11 +4,11 @@ description: >-
   Guides using the Firebase JS SDK in Server-Side Rendering (SSR) environments
   with per-request isolation, server-to-client serialization, and client state
   resumption. Use when building SSR routes, loaders, actions, or server
-  components in Next.js, Remix, Angular SSR, Nuxt, SvelteKit, or other JS server
-  frameworks using initializeServerApp, authIdToken, appCheckToken,
-  onSnapshotResume, or Firebase SQL Connect (aka Firebase Data Connect) subscribe.
-  Don't use for deploying SSR apps,
-  configuring apphosting.yaml, or managing secrets and rollouts (use
+  components in Next.js, React Router (Framework Mode), Angular SSR, Nuxt,
+  SvelteKit, or other JS server frameworks using initializeServerApp,
+  authIdToken, appCheckToken, onSnapshotResume, or Firebase SQL Connect
+  (formerly known as Firebase Data Connect) subscribe. Don't use for deploying
+  SSR apps, configuring apphosting.yaml, or managing secrets and rollouts (use
   firebase-app-hosting-basics), privileged backend tasks using firebase-admin,
   or standalone Analytics and Crashlytics setup.
 metadata:
@@ -35,8 +35,8 @@ implementing Firebase integration:
 
 - [references/nextjs.md](references/nextjs.md) - For Next.js App Router (RSCs,
   Server Actions, Route Handlers).
-- [references/remix.md](references/remix.md) - For Remix (`loader` and `action`
-  functions).
+- [references/react-router.md](references/react-router.md) - For React Router
+  Framework Mode (formerly Remix v2; `loader` and `action` functions).
 - [references/angular-ssr.md](references/angular-ssr.md) - For Angular SSR
   (`REQUEST` token and `TransferState`).
 - [references/token-transport.md](references/token-transport.md) - For
@@ -88,11 +88,13 @@ const db = getFirestore(app);
 
 Key requirements:
 
-- **Always initialize `getAuth(app)`**: Firebase Auth registers internal auth
-  providers lazily when `getAuth(app)` runs. Calling `getFirestore(app)`,
-  `getDatabase(app)`, `getStorage(app)`, `getFunctions(app)`, or
-  `getDataConnect(app, connectorConfig)` without first calling `getAuth(app)`
-  sends requests **unauthenticated** even when `authIdToken` is supplied.
+- **Always initialize `getAuth(app)` when passing `authIdToken`**: Firebase Auth
+  registers internal auth providers lazily when `getAuth(app)` runs. Calling
+  `getFirestore(app)`, `getDatabase(app)`, `getStorage(app)`,
+  `getFunctions(app)`, or `getDataConnect(app, connectorConfig)` without first
+  calling `getAuth(app)` sends requests **unauthenticated** even when
+  `authIdToken` is supplied. Public-only SSR routes omitting `authIdToken` can
+  skip `getAuth(app)`.
 - **Await `auth.authStateReady()`**: `FirebaseServerApp` verifies and applies
   `authIdToken` asynchronously. Reading `auth.currentUser` before
   `await auth.authStateReady()` resolves returns `null`.
@@ -102,12 +104,26 @@ Key requirements:
   `undefined` (`obj ?? undefined`) because `FinalizationRegistry.register`
   throws `TypeError: Invalid target` on `null` (common during static
   prerendering). Do not mix `deleteApp(app)` with `releaseOnDeref`.
-- **Token transport and ID token rules**: Browsers do not attach
-  `Authorization: Bearer <idToken>` or `x-firebase-appcheck` headers on standard
-  page navigations. Transmit tokens either by intercepting navigation fetches in
-  a **Service Worker** or by syncing a fresh **Firebase Auth ID token** into a
-  cookie read on the server (enforcing `SameSite=Lax` or `Strict` and CSRF
-  `Origin`/token validation on state-mutating endpoints)—see
+- **Keep auth client-side when possible**: The Firebase Auth JS SDK is built for
+  client-side sessions, and auth-restricted pages rarely benefit from SSR
+  caching. Render public data with `initializeServerApp` (omitting
+  `authIdToken`) and load authenticated views on the client unless initial SSR
+  HTML requires user data.
+- **Guard CDN caching on authenticated routes**: Shared CDNs (including Cloud
+  CDN behind Firebase App Hosting) cache `GET` requests carrying `Authorization`
+  headers or request cookies if the response sets explicit cache directives
+  (such as `public`, `max-age`, or `s-maxage`; only response `Set-Cookie`
+  prevents caching, not request `Cookie`). Send
+  `Cache-Control: private, no-store` (or `private, no-cache`) on authenticated
+  SSR routes and error responses, and reserve `Cache-Control: public` with
+  `max-age` for unauthenticated pages.
+- **Token transport and ID token rules**: When SSR requires user context,
+  browsers do not attach `Authorization: Bearer <idToken>` or
+  `x-firebase-appcheck` headers on standard page navigations. Transmit tokens
+  either by intercepting navigation fetches in a **Service Worker** or by
+  syncing a fresh **Firebase Auth ID token** into a cookie read on the server
+  (enforcing `SameSite=Lax` or `Strict` and CSRF `Origin`/token validation on
+  state-mutating endpoints)—see
   [references/token-transport.md](references/token-transport.md) and the
   [Firebase SSR token guide](https://firebase.google.com/docs/web/ssr-apps#pass-tokens).
   `authIdToken` only accepts a recently minted **Firebase Auth ID token**—do not
@@ -117,19 +133,21 @@ Key requirements:
 
 Data returned from `getFirestore` contains non-plain prototype instances
 (`Timestamp`, `DocumentReference`, `GeoPoint`, `Bytes`, `VectorValue`) that fail
-serialization across RSC, Remix `json()`, or Angular `TransferState` boundaries.
+serialization across RSC, React Router loader, or Angular `TransferState`
+boundaries.
 
-Either convert non-plain fields to JSON primitives (such as
-`.toDate().toISOString()`) before returning them to the client, or use
-Firestore's `.toJSON()` / static `.fromJSON()` helpers (and
-`documentSnapshotFromJSON` / `querySnapshotFromJSON` in `firebase@11.10.0+`).
+Call `snapshot.toJSON()` on the server and restore the snapshot on the client
+with `documentSnapshotFromJSON` or `querySnapshotFromJSON`
+(`firebase@11.10.0+`). If a page needs neither snapshot methods nor real-time
+updates, render on the server or map fields to plain JSON primitives to keep
+payloads smaller.
 
 ### 3. Firebase SQL Connect Request Isolation and Serialization
 
-Unlike Firestore, Firebase SQL Connect (aka Firebase Data Connect) returns
-JSON-serializable primitives from its GraphQL protocol—generated query responses
-(`response.data`) do not require manual field conversion before being passed as
-props, loader payloads, or signals.
+Unlike Firestore, Firebase SQL Connect (formerly known as Firebase Data Connect)
+returns JSON-serializable primitives from its GraphQL protocol—generated query
+responses (`response.data`) do not require manual field conversion before being
+passed as props, loader payloads, or signals.
 
 However, generated SQL Connect functions **must** be passed a `DataConnect`
 instance bound to the request-scoped `FirebaseServerApp`:
@@ -161,9 +179,13 @@ Connect automatically use the request's `authIdToken` and `appCheckToken`:
 - **Cloud Storage**: `getDownloadURL(ref(storage, "path"))` resolves signed URLs
   under the user's Storage Security Rules.
 - **Cloud Functions**: `httpsCallable(functions, "name")(data)` invokes callable
-  functions on behalf of the requesting user. Place mutating callables in Remix
-  `action`s or Next.js Server Actions / `POST` Route Handlers rather than `GET`
-  renders.
+  functions on behalf of the requesting user. Place mutating callables in React
+  Router `action`s or Next.js Server Actions / `POST` Route Handlers rather than
+  `GET` renders. Calling a callable from the server loses native App Check
+  context: the server cannot run browser attestation or mint limited-use tokens.
+  Invoke App Check-enforced callables from the client when possible (mandatory
+  for replay-protected callables using `consumeAppCheckToken: true`), or forward
+  a standard `appCheckToken` to `initializeServerApp`.
 
 ### 5. Resuming Server Context in the Client
 
@@ -174,10 +196,10 @@ listeners on the client to avoid layout shifts and duplicate initial fetches:
   plain serializable user object (e.g., `{ uid, email, displayName, photoURL }`)
   and pass it as `initialUser` (or via `TransferState`)—never pass the raw
   `firebase/auth` `User` class instance across a serialization boundary.
-- **Firestore `onSnapshotResume` (`firebase@11.10.0+`)**: Fetch the query on the
-  server with `getDocs()` or `getDoc()`, pass both plain initial data (or use
-  `querySnapshotFromJSON`) for immediate SSR HTML rendering and
-  `snapshot.toJSON()` for the client, then call
+- **Firestore `onSnapshotResume` (`firebase@11.10.0+`)**: Fetch the document or
+  query on the server with `getDoc()` or `getDocs()`, pass `snapshot.toJSON()`
+  to the client, restore initial render state synchronously with
+  `documentSnapshotFromJSON` or `querySnapshotFromJSON`, and call
   `onSnapshotResume(db, serializedSnapshot, ...)` to resume real-time updates
   without re-fetching the initial snapshot.
 - **Firebase SQL Connect `subscribe`**: Execute
