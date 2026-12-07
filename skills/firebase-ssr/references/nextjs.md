@@ -34,10 +34,9 @@ object.
 > [!NOTE] Browsers do not send `Authorization` or `x-firebase-appcheck` headers
 > on standard page navigations unless a **Service Worker** intercepts fetches
 > and appends fresh tokens—register `/auth-service-worker.js` from `public/` in
-> a `"use client"` `useEffect` (e.g., `ClientAuthProvider`):
-> `navigator.serviceWorker?.register("/auth-service-worker.js")`. See
+> a `"use client"` `useEffect` (e.g., `ClientAuthProvider`). See
 > [token-transport.md](token-transport.md) for the complete Service Worker
-> interceptor and the `onIdTokenChanged` cookie alternative (using
+> registration, interceptor, and `onIdTokenChanged` cookie alternative (using
 > `await cookies()` with `SameSite=Lax`/`Strict` and CSRF validation on
 > mutations—never pass Firebase Admin session cookies into `authIdToken`).
 
@@ -81,10 +80,22 @@ export async function setupFirebaseSSR() {
 
 ## 2. Firestore Serialization
 
-When calling `getFirestore` on the server and passing data into Client
-Components (`"use client"`), props must be plain serializable JSON. `Timestamp`,
-`GeoPoint`, or `DocumentReference` instances throw during Next.js SSR
-serialization if not converted first.
+When passing Firestore data from Server Components to Client Components
+(`"use client"`), props must be plain JSON. Raw `DocumentSnapshot`,
+`QuerySnapshot`, `Timestamp`, `GeoPoint`, and `DocumentReference` instances fail
+RSC serialization.
+
+Call `snapshot.toJSON()` on the server and restore the snapshot on the client
+with `documentSnapshotFromJSON` or `querySnapshotFromJSON`
+(`firebase@11.10.0+`). For static reads without snapshot methods or live
+updates, render directly in a Server Component or map fields to plain primitives
+to keep the payload smaller.
+
+Because `"use client"` components also pre-render on the server, keep
+browser-only APIs (`initializeAppCheck`, `getAnalytics`, persistent cache) in
+`firebaseClient` behind `typeof window !== "undefined"`, and use
+`firebaseClient` only for stateless deserialization and client listeners, never
+for server reads or writes.
 
 ```tsx
 // app/page.tsx (Server Component)
@@ -94,27 +105,39 @@ import ClientComponent from "./ClientComponent";
 export default async function Page() {
   const { db } = await setupFirebaseSSR();
   const docSnap = await getDoc(doc(db, "users", "123"));
+
+  if (!docSnap.exists()) return null;
+
+  return <ClientComponent serializedDoc={docSnap.toJSON()} />;
+}
+```
+
+```tsx
+// app/ClientComponent.tsx (Client Component)
+"use client";
+import { documentSnapshotFromJSON, getFirestore } from "firebase/firestore";
+import { app } from "./firebaseClient";
+
+const db = getFirestore(app);
+
+export default function ClientComponent({
+  serializedDoc,
+}: {
+  serializedDoc: object;
+}) {
+  const docSnap = documentSnapshotFromJSON(db, serializedDoc);
   const data = docSnap.data();
 
-  if (!data) return null;
-
-  // Convert Firestore types to standard JS primitives
-  const serializableData = {
-    id: docSnap.id,
-    name: data.name as string,
-    createdAt: data.createdAt?.toDate().toISOString() ?? null,
-    updatedAt: data.updatedAt?.toDate().toISOString() ?? null,
-  };
-
-  return <ClientComponent data={serializableData} />;
+  return <p>{data?.name}</p>;
 }
 ```
 
 ## 3. Firebase SQL Connect Serialization
 
-Firebase SQL Connect (aka Firebase Data Connect) returns plain JSON primitives
-over GraphQL, so responses require no manual field mapping. Always pass a
-`DataConnect` instance bound to the request-scoped `FirebaseServerApp`.
+Firebase SQL Connect (formerly known as Firebase Data Connect) returns plain
+JSON primitives over GraphQL, so responses require no manual field mapping.
+Always pass a `DataConnect` instance bound to the request-scoped
+`FirebaseServerApp`.
 
 ```tsx
 // app/menu/page.tsx (Server Component)
@@ -184,7 +207,13 @@ export default async function StorageImagePage() {
 Invoke state-mutating Firebase HTTP Callable functions from **Server Actions**
 (`"use server"`) or `POST` Route Handlers rather than `GET` Server Component
 renders (which Next.js `<Link>` prefetching can trigger unexpectedly). Read-only
-callables can be invoked safely in Server Components.
+callables can run in Server Components.
+
+Calling a callable from the server loses native App Check context: the server
+cannot run browser attestation or mint limited-use tokens. Invoke App
+Check-enforced callables from the client when possible (mandatory for
+replay-protected callables using `consumeAppCheckToken: true`), or forward a
+standard `appCheckToken` to `initializeServerApp`.
 
 ```tsx
 // app/actions/subscription.ts
@@ -294,10 +323,11 @@ export function ClientAuthProvider({
 
 ### Firestore `onSnapshotResume`
 
-Available in **Firebase JS SDK `v11.10.0+`**. Pass both plain initial records
-(so SSR renders populated HTML immediately without a layout shift) and
-`snapshot.toJSON()` so the client resumes real-time updates without
-re-downloading the initial snapshot.
+Available in **Firebase JS SDK `v11.10.0+`**. Pass `snapshot.toJSON()` from the
+Server Component, restore initial render state synchronously with
+`querySnapshotFromJSON` (or `documentSnapshotFromJSON`), and call
+`onSnapshotResume` to receive live updates without re-fetching the initial
+snapshot.
 
 ```tsx
 // app/posts/page.tsx (Server Component)
@@ -310,17 +340,8 @@ export default async function Page() {
 
   const q = query(collection(db, "posts"));
   const snapshot = await getDocs(q);
-  const initialPosts = snapshot.docs.map((doc) => ({
-    id: doc.id,
-    title: doc.data().title as string,
-  }));
 
-  return (
-    <PostList
-      initialPosts={initialPosts}
-      serializedSnapshot={snapshot.toJSON()}
-    />
-  );
+  return <PostList serializedSnapshot={snapshot.toJSON()} />;
 }
 ```
 
@@ -328,48 +349,39 @@ export default async function Page() {
 // app/posts/PostList.tsx (Client Component)
 "use client";
 import { useEffect, useState } from "react";
-import { getFirestore, onSnapshotResume } from "firebase/firestore";
+import {
+  getFirestore,
+  onSnapshotResume,
+  querySnapshotFromJSON,
+  type QuerySnapshot,
+} from "firebase/firestore";
 import { app } from "./firebaseClient";
 
-interface Post {
-  id: string;
-  title: string;
-}
+const db = getFirestore(app);
 
 export default function PostList({
-  initialPosts,
   serializedSnapshot,
 }: {
-  initialPosts: Post[];
   serializedSnapshot: object;
 }) {
-  const [docs, setDocs] = useState<Post[]>(initialPosts);
+  const [snapshot, setSnapshot] = useState<QuerySnapshot>(() =>
+    querySnapshotFromJSON(db, serializedSnapshot)
+  );
 
   useEffect(() => {
-    const db = getFirestore(app);
-
     // Resume the listener from the server's snapshot state seamlessly
-    const unsubscribe = onSnapshotResume(
+    return onSnapshotResume(
       db,
       serializedSnapshot,
-      (snapshot) => {
-        setDocs(
-          snapshot.docs.map((doc) => ({
-            id: doc.id,
-            title: doc.data().title as string,
-          }))
-        );
-      },
+      (nextSnapshot: QuerySnapshot) => setSnapshot(nextSnapshot),
       (err) => console.error("Firestore resume error:", err)
     );
-
-    return unsubscribe;
   }, [serializedSnapshot]);
 
   return (
     <div>
-      {docs.map((d) => (
-        <div key={d.id}>{d.title}</div>
+      {snapshot.docs.map((doc) => (
+        <div key={doc.id}>{doc.data().title}</div>
       ))}
     </div>
   );
