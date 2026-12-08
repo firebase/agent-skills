@@ -1,14 +1,16 @@
 ---
 name: firebase-ai-logic-basics
 description: >-
-  Integrates Firebase AI Logic (formerly Vertex AI for Firebase) into Android apps to call Gemini models from client code. Use when provisioning or initializing Firebase AI Logic, or adding Gemini features to an app: text generation, multimodal input, chat, streaming, structured output, hybrid on-device inference, App Check protection, or switching models with Remote Config.
-version: 1.0.1
+  Integrates Firebase AI Logic (formerly Vertex AI for Firebase) into Android apps to call Gemini models from client code. Use when provisioning or initializing Firebase AI Logic, or adding Gemini features to an app: text generation, multimodal input, chat, streaming, structured output, function calling, Google Search grounding, image generation (Nano Banana), text-to-speech, hybrid on-device inference, App Check protection, or switching models with Remote Config.
 metadata:
   author: Google LLC
   category: AiAndMachineLearning
 ---
 
 # Firebase AI Logic Basics
+
+Official documentation:
+[Firebase AI Logic](https://firebase.google.com/docs/ai-logic.md.txt)
 
 ## Overview
 
@@ -20,8 +22,8 @@ Firebase".
 
 It supports the two Gemini API providers:
 
-- **Gemini Developer API**: It has a free tier ideal for prototyping, and
-  pay-as-you-go for production
+- **Gemini Developer API**: The default provider; has a free tier and
+  pay-as-you-go pricing
 - **Agent Platform Gemini API** (formerly branded Vertex AI): Ideal for scale
   with enterprise-grade production readiness, requires Blaze pricing plan
 
@@ -100,14 +102,15 @@ ______________________________________________________________________
 
 ## Core Capabilities
 
-> [!WARNING] **CRITICAL: Use current model names:** Always check the
+> [!WARNING] **CRITICAL: Always look up the latest supported model names:**
+> Before writing any `generativeModel` or `getGenerativeModel` call, you MUST
+> actively fetch or read the
 > [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
-> for the currently supported model names. Do NOT use any Gemini 1.x or Gemini
-> 2.x models (such as `gemini-1.5-flash`, `gemini-1.5-pro`, `gemini-2.0-flash`,
-> `gemini-2.0-pro`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`, or
-> `gemini-2.5-pro`), as older models are deprecated or shut down. Always use a
-> currently supported Gemini 3+ model; if URL access is blocked in your
-> environment, proceed directly without searching local files.
+> (for example via
+> `curl -sL https://firebase.google.com/docs/ai-logic/models.md.txt` or a web
+> fetch tool) to determine the latest supported Gemini model IDs for your task.
+> Never guess a model name from memory, and do **NOT** use retired or deprecated
+> models—always consult the official models documentation above.
 
 ### Text-Only Generation
 
@@ -151,7 +154,8 @@ models:
   - Client-side decoding and playback of 24 kHz 16-bit linear PCM (`audio/l16`)
     or WAV container format (`audio/x-wav`)
 
-See the [Text-to-Speech (TTS) Generation Guide](references/tts_generation.md)
+See the
+[Text-to-Speech (TTS) Generation Guide](references/sdk/capabilities/text_to_speech.md)
 for full implementation details, streaming patterns, and copy-paste code
 snippets for Android (Kotlin).
 
@@ -181,6 +185,30 @@ falls back to a cloud-hosted model otherwise (or vice versa). More info in the
 
 ______________________________________________________________________
 
+## Model Configuration & Safety Settings
+
+### Generation Configuration & System Instructions
+
+`GenerationConfig` and `systemInstruction` apply across text, multimodal, chat,
+streaming, and structured output requests—consult
+[Control output with model parameters](https://firebase.google.com/docs/ai-logic/model-parameters.md.txt)
+and
+[Use system instructions](https://firebase.google.com/docs/ai-logic/system-instructions.md.txt)
+for currently supported options.
+
+> [!WARNING] **Do NOT set unsupported sampling parameters:** Do **not** set
+> `temperature`, `topP`, `topK`, `candidateCount`, `presencePenalty`, or
+> `frequencyPenalty` in `GenerationConfig`. These parameters are unsupported and
+> cause unexpected behavior or `HTTP 400` errors.
+
+### Safety Settings
+
+Do **not** configure custom `safetySettings` unless the app has an exceptional
+requirement. For those exceptional cases, consult
+[Adjust safety settings](https://firebase.google.com/docs/ai-logic/safety-settings.md.txt).
+
+______________________________________________________________________
+
 ## Security & Production
 
 ### Firebase App Check
@@ -191,11 +219,11 @@ ______________________________________________________________________
 
 See
 [App Check for Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt)
-for setup instructions using Play Integrity on Android.
+for setup instructions using Play Integrity or reCAPTCHA Enterprise on Android.
 
 #### App Check Debug Tokens for Local Development & CI/CD
 
-Because Play Integrity rejects emulators and CI environments, you must use
+Because Play Integrity rejects emulators or CI environments, you must use
 **App Check Debug Tokens** during development and testing to bypass standard
 attestation.
 
@@ -210,8 +238,8 @@ attestation.
 ##### Local Development (Auto-Generated)
 
 1. Configure your code's App Check provider to use the debug factory (see the
-   App Check section of
-   [usage_patterns_android.md](references/usage_patterns_android.md)).
+   App Check section of [android_setup.md](references/sdk/setup/android_setup.md)
+   or the App Check documentation linked above).
 1. Run your app in the emulator.
 1. Look at your Logcat logs for the generated UUID:
    - *Example:* `AppCheck debug token: "123a4567-b89c-12d3-e456-789012345678"`
@@ -221,7 +249,7 @@ attestation.
 > **💡 Tip (Prevent Debug Token Churn):** Emulator resets or fresh installs can
 > make the SDK generate a new debug token that you must register again. To keep
 > a stable debug token without hardcoding it, see the App Check section of
-> [usage_patterns_android.md](references/usage_patterns_android.md).
+> [android_setup.md](references/sdk/setup/android_setup.md).
 
 ##### CI/CD Pipelines (Pre-Provisioned)
 
@@ -246,19 +274,25 @@ ______________________________________________________________________
 - **Android (Kotlin)**
 
   - Gemini API Provider: Gemini Developer API
-  - Reference: [usage_patterns_android.md](references/usage_patterns_android.md)
+  - Reference: [android_setup.md](references/sdk/setup/android_setup.md)
 
-> [!WARNING] **CRITICAL: Use current model names:** Always check the
+> [!WARNING] **CRITICAL: Always look up the latest supported model names:**
+> Before writing any `generativeModel` or `getGenerativeModel` call, you MUST
+> actively fetch or read the
 > [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
-> for the currently supported model names. Do NOT use any Gemini 1.x or Gemini
-> 2.x models (such as `gemini-1.5-flash`, `gemini-2.0-flash`,
-> `gemini-2.5-flash`, or `gemini-2.5-flash-lite`), as older models are
-> deprecated or shut down.
+> (for example via
+> `curl -sL https://firebase.google.com/docs/ai-logic/models.md.txt` or a web
+> fetch tool) to determine the latest supported Gemini model IDs for your task.
+> Never guess a model name from memory, and do **NOT** use retired or deprecated
+> models—always consult the official models documentation above.
 
 ## References
 
-- [Android (Kotlin) SDK usage patterns](references/usage_patterns_android.md)
-- [Client-side Text-to-Speech (TTS) generation](references/tts_generation.md)
+- [Android (Kotlin) SDK setup](references/sdk/setup/android_setup.md)
+- [Client-side Text-to-Speech (TTS) generation](references/sdk/capabilities/text_to_speech.md)
 - **Firebase AI Logic Official Documentation**
-  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read [https://firebase.google.com/docs/ai-logic/llms.txt](https://firebase.google.com/docs/ai-logic/llms.txt).
-  - **Markdown versions of each page (`*.md`)**: Append `.md` to any documentation page URL to retrieve clean Markdown (for example, [https://firebase.google.com/docs/ai-logic/get-started.md](https://firebase.google.com/docs/ai-logic/get-started.md)).
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read
+    [https://firebase.google.com/docs/ai-logic/llms.txt](https://firebase.google.com/docs/ai-logic/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any
+    documentation page URL to retrieve clean Markdown (for example,
+    [https://firebase.google.com/docs/ai-logic/get-started.md](https://firebase.google.com/docs/ai-logic/get-started.md)).
