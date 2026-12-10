@@ -25,3 +25,29 @@ lifecycleScope.launch {
     }
 }
 ```
+
+## iOS (Swift)
+
+Call `generativeModel(modelName:)` and `await generateContent(prompt)`.
+`response.text` is optional, so always provide a fallback. In SwiftUI, run the
+call from a `Task` inside an `@Observable` view model (see the iOS setup guide
+for that pattern).
+
+```swift
+import FirebaseAILogic
+
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+let model = FirebaseAI.firebaseAI(backend: .googleAI()).generativeModel(
+  modelName: "<latest_supported_model>"
+)
+
+// Provide a prompt that contains text
+let prompt = "Write a story about a magic backpack."
+// To generate text output, call generateContent with the text input
+do {
+  let response = try await model.generateContent(prompt)
+  print(response.text ?? "No response")
+} catch {
+  print("Error generating content: \(error.localizedDescription)")
+}
+```
