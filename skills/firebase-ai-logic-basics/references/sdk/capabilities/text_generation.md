@@ -51,3 +51,24 @@ do {
   print("Error generating content: \(error.localizedDescription)")
 }
 ```
+
+## Flutter (Dart)
+
+Call `generativeModel` and pass prompts as a list of `Content`. `response.text`
+is nullable, so provide a fallback.
+
+```dart
+import 'package:firebase_ai/firebase_ai.dart';
+
+Future<String> generateText(String prompt) async {
+  final googleAI = FirebaseAI.googleAI();
+
+  // [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+  final model = googleAI.generativeModel(
+    model: '<latest_supported_model>',
+  );
+
+  final response = await model.generateContent([Content.text(prompt)]);
+  return response.text ?? 'No response';
+}
+```

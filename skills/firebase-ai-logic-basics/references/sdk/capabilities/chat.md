@@ -63,3 +63,23 @@ let history = [
 ]
 let chat = model.startChat(history: history)
 ```
+
+## Flutter (Dart)
+
+Seed the session with `Content.text` (user role) and `Content.model` entries,
+then send new user messages:
+
+```dart
+import 'package:firebase_ai/firebase_ai.dart';
+
+// [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+final model = FirebaseAI.googleAI().generativeModel(model: '<latest_supported_model>');
+
+final chat = model.startChat(history: [
+  Content.text('Hello, I am a software engineer.'),
+  Content.model([TextPart('Hello! How can I help you today?')]),
+]);
+
+final response = await chat.sendMessage(Content.text('What should I learn next?'));
+print(response.text);
+```
