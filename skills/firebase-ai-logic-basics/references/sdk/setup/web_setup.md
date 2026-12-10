@@ -1,18 +1,31 @@
 # Firebase AI Logic on Web (JavaScript)
 
+Official documentation:
+[Get started with Firebase AI Logic on Web](https://firebase.google.com/docs/ai-logic/get-started.md.txt)
+
 ## Installation
 
-The library is part of the standard Firebase Web SDK:
+The library is part of the standard Firebase Web SDK (`firebase@13.0.0+`
+requires Node.js `>=24.12.0`):
 
 ```bash
 npm install firebase@latest
 ```
 
+> [!NOTE] **Renamed SDK.** Firebase AI Logic was formerly "Vertex AI in
+> Firebase". The current entry point is `firebase/ai` (`getAI`,
+> `getGenerativeModel`, `GoogleAIBackend`, `AgentPlatformBackend`). If the app
+> still imports from `firebase/vertexai`, calls `getVertexAI`, or uses
+> `VertexAIBackend` (removed in `firebase@13.0.0` / `@firebase/ai@3.0.0`),
+> migrate it; do not generate new code against the old entry point. See the
+> [migration guide](https://firebase.google.com/docs/ai-logic/migrate-to-latest-sdk.md.txt).
+
 ## Initialization Pattern
 
-You must initialize the ai-logic service after the main Firebase App.
+First, ensure you have initialized the Firebase App (see `firebase-basics`
+skill). Then, initialize the AI Logic service as below:
 
-```JavaScript
+```javascript
 import { initializeApp } from "firebase/app";
 import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
 
@@ -26,39 +39,38 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-// Initialize the AI Logic service (defaults to Gemini Developer API)
-// Pass useLimitedUseAppCheckTokens: true to enable replay protection:
+// Initialize the Gemini Developer API backend service.
+// Limited-use App Check tokens are recommended (and required if you enforce
+// replay protection in the Firebase console):
 const ai = getAI(app, {
   backend: new GoogleAIBackend(),
   useLimitedUseAppCheckTokens: true,
 });
 
-const generationConfig = {
-  candidateCount: 1,
-  maxOutputTokens: 2048,
-  stopSequences: [],
-  temperature: 0.7,      // Balanced: creative but focused
-  topP: 0.95,            // Standard: allows a wide range of probable tokens
-  topK: 40,              // Standard: considers the top 40 tokens
-};
-
-// Specify the config as part of creating the `GenerativeModel` instance
-// [AGENT] Replace "<latest_supported_model>" with the latest model from https://firebase.google.com/docs/ai-logic/models.md.txt (do NOT use Gemini 1.x or 2.x models like gemini-1.5-flash, gemini-2.0-flash, or gemini-2.5-flash)
-const model = getGenerativeModel(ai, { model: "<latest_supported_model>",  generationConfig });
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+const model = getGenerativeModel(ai, { model: "<latest_supported_model>" });
 ```
 
-### App Check Replay Protection
+`new GoogleAIBackend()` sends requests via the Gemini Developer API (the
+default). To send requests via the Agent Platform Gemini API instead, use
+`backend: new AgentPlatformBackend()` (optionally pass a
+[supported location](https://firebase.google.com/docs/ai-logic/locations?api=vertex)
+such as `new AgentPlatformBackend("us-central1")`; `"global"` is the default
+location, and `VertexAIBackend` was removed in `firebase@13.0.0`).
 
-Generative and preview models enforce replay protection with 5-minute
-limited-use App Check tokens. If you call a protected model without enabling
-limited-use tokens, the request fails with:
+### App Check Enforcement and Replay Protection
 
-```text
-HTTP 403: "To access this model, you must enforce Firebase App Check"
-```
+Firebase AI Logic requires Firebase App Check to be enforced (learn about
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt)).
+If App Check is not configured in your app and enforced in the Firebase console,
+requests fail with `HTTP 403`.
 
-To resolve this error on Web, initialize `getAI` with
-`useLimitedUseAppCheckTokens: true`:
+In addition, when **replay protection** is enforced in App Check, pass
+`useLimitedUseAppCheckTokens: true` on the **first** `getAI()` call for that
+`(app, backend)` (as of `@firebase/ai@3.1.0`, `getAI()` caches instances per
+`(app, backend)` and throws `AIError` (`already-initialized`) if a later call
+passes a different `useLimitedUseAppCheckTokens` value; omitting the option on
+later calls reuses the existing instance):
 
 ```javascript
 const ai = getAI(app, {
@@ -67,170 +79,28 @@ const ai = getAI(app, {
 });
 ```
 
-This instructs the SDK to fetch fresh, short-lived limited-use tokens (such as
-via reCAPTCHA Enterprise or the debug provider) for requests rather than reusing
-standard cached App Check tokens.
+This instructs the SDK to fetch fresh limited-use App Check tokens for requests
+rather than reusing standard cached App Check tokens.
 
 ## Core Capabilities
 
-Text-Only Generation
+### Text-Only Generation
 
-```JavaScript
+```javascript
 async function generateText(prompt) {
   const result = await model.generateContent(prompt);
-  const response = await result.response;
+  // `result.response` is a plain object for generateContent (only the
+  // generateContentStream result's `.response` is a Promise).
+  const response = result.response;
   return response.text();
 }
 ```
 
-## Multimodal (Text + Images/Audio/Video/PDF input)
+## App Check Debug Provider
 
-Firebase AI Logic accepts Base64 encoded data or specific file references.
-
-```JavaScript
-// Helper to convert file to base64 generic object
-async function fileToGenerativePart(file) {
-  const base64EncodedDataPromise = new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result.split(',')[1]);
-    reader.readAsDataURL(file);
-  });
-  
-  return {
-    inlineData: {
-      data: await base64EncodedDataPromise,
-      mimeType: file.type,
-    },
-  };
-}
-
-async function analyzeImage(prompt, imageFile) {
-  const imagePart = await fileToGenerativePart(imageFile);
-  const result = await model.generateContent([prompt, imagePart]);
-  return result.response.text();
-}
-```
-
-## Chat Session (Multi-turn)
-
-Maintain history automatically using startChat.
-
-```JavaScript
-const chat = model.startChat({
-  history: [
-    {
-      role: "user",
-      parts: [{ text: "Hello, I am a developer." }],
-    },
-    {
-      role: "model",
-      parts: [{ text: "Great to meet you. How can I help with code?" }],
-    },
-  ],
-});
-
-async function sendMessage(msg) {
-  const result = await chat.sendMessage(msg);
-  return result.response.text();
-}
-```
-
-## Streaming Responses
-
-For real-time UI updates (like a typing effect).
-
-```JavaScript
-async function streamResponse(prompt) {
-  const result = await model.generateContentStream(prompt);
-  for await (const chunk of result.stream) {
-    const chunkText = chunk.text();
-    console.log("Stream chunk:", chunkText);
-    // Update UI here
-  }
-}
-```
-
-Generate Images with Nano Banana
-
-```Javascript
-import { initializeApp } from "firebase/app";
-import { getAI, getGenerativeModel, GoogleAIBackend, ResponseModality } from "firebase/ai";
-
-
-// Initialize FirebaseApp
-const firebaseApp = initializeApp(firebaseConfig);
-
-// Initialize the Gemini Developer API backend service
-const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
-
-// Create a `GenerativeModel` instance with a model that supports your use case
-const model = getGenerativeModel(ai, {
-  model: "<latest_supported_image_model>", // [AGENT] Replace with the latest image model from https://firebase.google.com/docs/ai-logic/models.md.txt
-  // Configure the model to respond with text and images (required)
-  generationConfig: {
-    responseModalities: [ResponseModality.TEXT, ResponseModality.IMAGE],
-  },
-});
-
-// Provide a text prompt instructing the model to generate an image
-const prompt = 'Generate an image of the Eiffel Tower with fireworks in the background.';
-
-// To generate an image, call `generateContent` with the text input
-const result = await model.generateContent(prompt);
-
-// Handle the generated image
-try {
-  const inlineDataParts = result.response.inlineDataParts();
-  if (inlineDataParts?.[0]) {
-    const image = inlineDataParts[0].inlineData;
-    console.log(image.mimeType, image.data);
-  }
-} catch (err) {
-  console.error('Prompt or candidate was blocked:', err);
-}
-```
-
-## Advanced Features
-
-Structured Output (JSON) Enforce a specific JSON schema for the response.
-
-```JavaScript
-import { getGenerativeModel, Schema } from "firebase/ai";
-const jsonModel = getGenerativeModel(ai, {
-    model: "<latest_supported_model>", // [AGENT] Replace with the latest model from https://firebase.google.com/docs/ai-logic/models.md.txt
-    generationConfig: {
-        responseMimeType: "application/json",
-        // Optional: Define a schema
-        responseSchema: Schema.object({ ... })
-    }
-});
-
-async function getJsonData(prompt) {
-    const result = await jsonModel.generateContent(prompt);
-    return JSON.parse(result.response.text());
-}
-```
-
-On-Device AI (Hybrid) Automatically switch between local Gemini Nano and cloud
-models based on device capability.
-
-The Firebase JavaScript SDK checks for Gemini Nano's availability (after
-installation) and switches between on-device or cloud-hosted prompt execution.
-This requires specific steps to enable model usage in the Chrome browser, more
-info in the
-[hybrid inference documentation for Web](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started.md.txt).
-
-```JavaScript
-import {getGenerativeModel, InferenceMode } from "firebase/ai";
-
-const hybridModel = getGenerativeModel(ai, { mode: InferenceMode.PREFER_ON_DEVICE });
-```
-
-## App Check
-
-See
-[App Check with reCAPTCHA Enterprise](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider.md.txt)
-for setup instructions.
+For production builds, configure the official reCAPTCHA Enterprise attestation
+provider. Learn more about
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
 
 App Check debug tokens for local development and CI/CD:
 
@@ -245,30 +115,45 @@ App Check debug tokens for local development and CI/CD:
 When testing AI Logic on Web with App Check, clearing site data, using
 incognito/private windows, or switching browsers generates a new debug token
 when `self.FIREBASE_APPCHECK_DEBUG_TOKEN = true` is used. To avoid this debug
-token churn without leaking secrets into client bundles, load a stable token
-from a gitignored local environment file:
+token churn without leaking secrets into client bundles, keep stable debug
+tokens in a gitignored `.env.development.local` file (skipped in production
+builds; never use `.env.local`, which both Next.js and Vite load during
+production builds) and guard debug activation with a dev-mode check so bundlers
+dead-code-eliminate it in production:
 
 > [!WARNING] **CRITICAL: Never Hardcode or Commit Debug Tokens** Never hardcode
 > debug token strings in web source code. Always load them from a local,
-> gitignored environment file.
+> gitignored `.env.development.local` file gated behind a dev-mode check.
 
 ```javascript
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 
-if (typeof self !== "undefined") {
-  if (typeof process !== "undefined" && process.env.NODE_ENV === "development") {
-    // ✅ SAFE: Load dynamically from Next.js environment variable; fallback to true to auto-generate
+// Browser only: reCAPTCHA (and `self`) are unavailable during server rendering.
+if (typeof window !== "undefined") {
+  // Next.js: put NEXT_PUBLIC_APP_CHECK_DEBUG_TOKEN in gitignored .env.development.local
+  if (
+    typeof process !== "undefined" &&
+    process.env.NODE_ENV === "development"
+  ) {
     self.FIREBASE_APPCHECK_DEBUG_TOKEN =
       process.env.NEXT_PUBLIC_APP_CHECK_DEBUG_TOKEN || true;
-  } else if (typeof import.meta !== "undefined" && import.meta.env?.DEV) {
-    // ✅ SAFE: Load dynamically from Vite environment variable; fallback to true to auto-generate
-    self.FIREBASE_APPCHECK_DEBUG_TOKEN =
-      import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true;
   }
-}
+  // Vite (ESM): put VITE_APP_CHECK_DEBUG_TOKEN in .env.development.local instead and use:
+  // if (import.meta.env.DEV) {
+  //   self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APP_CHECK_DEBUG_TOKEN || true;
+  // }
 
-const appCheck = initializeAppCheck(app, {
-  provider: new ReCaptchaEnterpriseProvider("/* reCAPTCHA site key */"),
-  isTokenAutoRefreshEnabled: true,
-});
+  initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider("/* reCAPTCHA site key */"),
+    isTokenAutoRefreshEnabled: true,
+  });
+}
 ```
+
+> [!IMPORTANT] **Server rendering (Next.js, SvelteKit, etc.):**
+> `initializeAppCheck` and the reCAPTCHA provider only work in the browser. Run
+> the block above from client-side code only (for example a `"use client"`
+> component or inside `useEffect`), never during SSR. If server-rendered code
+> must call Firebase AI Logic, use
+> [`initializeServerApp`](https://firebase.google.com/docs/web/ssr-apps.md.txt)
+> and pass it the App Check token obtained on the client.

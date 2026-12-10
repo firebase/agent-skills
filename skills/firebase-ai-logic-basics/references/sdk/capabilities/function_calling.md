@@ -206,3 +206,67 @@ Future<String> askWeather() async {
   return response.text ?? 'No text in response';
 }
 ```
+
+## Web (JavaScript)
+
+Declare the tool as a plain object with a `functionDeclarations` array (use the
+`Schema` helpers for the parameters), read `functionCalls()` from the response,
+and send the `functionResponse` part(s) back in a single turn:
+
+```javascript
+import { getAI, getGenerativeModel, GoogleAIBackend, Schema } from "firebase/ai";
+
+// Step 1: the app-side function the model can ask you to run.
+async function fetchWeather({ city, date }) {
+  // TODO(developer): Call a real weather API. Hardcoded for demo purposes.
+  return { city, date, tempC: 22, conditions: "Sunny" };
+}
+
+// Step 2: describe the function to the model.
+const fetchWeatherTool = {
+  functionDeclarations: [
+    {
+      name: "fetchWeather",
+      description: "Get the weather conditions for a given city on a given date.",
+      parameters: Schema.object({
+        properties: {
+          city: Schema.string({ description: "The city and state/country, e.g. Boston, MA" }),
+          date: Schema.string({ description: "The date to fetch weather for, in YYYY-MM-DD format" }),
+        },
+      }),
+    },
+  ],
+};
+
+// Step 3: provide the declaration when creating the model.
+// Initialize the Gemini Developer API backend service.
+const ai = getAI(app, { backend: new GoogleAIBackend() });
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+const model = getGenerativeModel(ai, {
+  model: "<latest_supported_model>",
+  tools: [fetchWeatherTool],
+});
+
+async function askWeather() {
+  // Step 4: send the prompt in a chat session and run any requested call(s).
+  const chat = model.startChat();
+  let result = await chat.sendMessage("What was the weather in Boston on October 17, 2024?");
+
+  const functionResponses = [];
+  for (const call of result.response.functionCalls() ?? []) {
+    if (call.name === "fetchWeather") {
+      const functionResult = await fetchWeather(call.args);
+      functionResponses.push({
+        type: "functionResponse",
+        functionResponse: { id: call.id, name: call.name, response: functionResult },
+      });
+    }
+  }
+
+  // Step 5: return all function results in a single turn so the model can write its final answer.
+  if (functionResponses.length > 0) {
+    result = await chat.sendMessage(functionResponses);
+  }
+  return result.response.text();
+}
+```
