@@ -131,8 +131,9 @@ if (groundingChunks != null) {
 ## Web (JavaScript)
 
 Pass `{ googleSearch: {} }` in `tools`. `ai` is the instance returned by
-`getAI(app, { backend: new GoogleAIBackend() })` during setup. Insert
-`renderedContent` into the DOM as-is (it already includes its CSS).
+`getAI(app, { backend: new GoogleAIBackend() })` during setup. Encapsulate
+`renderedContent` inside a Shadow DOM (`attachShadow`) to avoid CSS conflicts
+with the host page (it already includes its CSS).
 
 ```javascript
 import { getGenerativeModel } from "firebase/ai";

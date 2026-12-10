@@ -210,7 +210,7 @@ import { getGenerativeModel, ResponseModality } from "firebase/ai";
 // [AGENT] Replace "<latest_supported_image_model>" with the latest Nano Banana model from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
 const model = getGenerativeModel(ai, {
   model: "<latest_supported_image_model>",
-  // Configure the model to respond with text and images (required)
+  // Configure the model for text and image output (drop ResponseModality.TEXT for image-only output)
   generationConfig: {
     responseModalities: [ResponseModality.TEXT, ResponseModality.IMAGE],
   },

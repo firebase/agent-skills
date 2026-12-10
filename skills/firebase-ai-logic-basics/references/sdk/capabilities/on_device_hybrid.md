@@ -149,9 +149,12 @@ Create the hybrid model with `mode: InferenceMode.PREFER_ON_DEVICE`, call
 `initializeDeviceModel()` on or after an end-user interaction (and before the
 first request) to download and initialize Gemini Nano, then call
 `generateContent` and inspect `result.response.inferenceSource`. Downloading the
-on-device model can take several minutes; while it is in progress,
+on-device model can take several minutes; while a download is in progress,
 `PREFER_ON_DEVICE` requests fall back to the cloud-hosted model and
-`ONLY_ON_DEVICE` requests wait for the download to finish:
+`ONLY_ON_DEVICE` requests wait for the download to finish (if
+`initializeDeviceModel()` has not been called yet when a download is needed,
+`ONLY_ON_DEVICE` throws `AIError` with `DEVICE_MODEL_NOT_INITIALIZED`, and
+unsupported browsers or Node throw `API_NOT_ENABLED`):
 
 ```javascript
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, InferenceSource } from "firebase/ai";

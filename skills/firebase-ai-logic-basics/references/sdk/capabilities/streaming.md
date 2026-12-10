@@ -104,6 +104,14 @@ chunk's `text()`. After the loop, `await result.response` gives the aggregated
 final response if you also need the complete text:
 
 ```javascript
+import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
+
+// Initialize the Gemini Developer API backend service.
+const ai = getAI(app, { backend: new GoogleAIBackend() });
+
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+const model = getGenerativeModel(ai, { model: "<latest_supported_model>" });
+
 async function streamResponse(prompt) {
   const result = await model.generateContentStream(prompt);
   for await (const chunk of result.stream) {

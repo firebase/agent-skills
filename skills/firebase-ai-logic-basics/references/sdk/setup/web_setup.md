@@ -40,7 +40,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 // Initialize the Gemini Developer API backend service.
-// Pass useLimitedUseAppCheckTokens: true to enable replay protection:
+// Limited-use App Check tokens are recommended (and required if you enforce
+// replay protection in the Firebase console):
 const ai = getAI(app, {
   backend: new GoogleAIBackend(),
   useLimitedUseAppCheckTokens: true,
@@ -64,8 +65,12 @@ Firebase AI Logic requires Firebase App Check to be enforced (learn about
 If App Check is not configured in your app and enforced in the Firebase console,
 requests fail with `HTTP 403`.
 
-In addition, when **replay protection** is enforced in App Check, the request
-MUST pass `useLimitedUseAppCheckTokens: true` when calling `getAI`:
+In addition, when **replay protection** is enforced in App Check, pass
+`useLimitedUseAppCheckTokens: true` on the **first** `getAI()` call for that
+`(app, backend)` (as of `@firebase/ai@3.1.0`, `getAI()` caches instances per
+`(app, backend)` and throws `AIError` (`already-initialized`) if a later call
+passes a different `useLimitedUseAppCheckTokens` value; omitting the option on
+later calls reuses the existing instance):
 
 ```javascript
 const ai = getAI(app, {
@@ -110,40 +115,33 @@ App Check debug tokens for local development and CI/CD:
 When testing AI Logic on Web with App Check, clearing site data, using
 incognito/private windows, or switching browsers generates a new debug token
 when `self.FIREBASE_APPCHECK_DEBUG_TOKEN = true` is used. To avoid this debug
-token churn without leaking secrets into client bundles, load a stable token
-from a gitignored local environment file:
+token churn without leaking secrets into client bundles, keep stable debug
+tokens in a gitignored `.env.development.local` file (skipped in production
+builds; never use `.env.local`, which both Next.js and Vite load during
+production builds) and guard debug activation with a dev-mode check so bundlers
+dead-code-eliminate it in production:
 
 > [!WARNING] **CRITICAL: Never Hardcode or Commit Debug Tokens** Never hardcode
 > debug token strings in web source code. Always load them from a local,
-> gitignored environment file.
+> gitignored `.env.development.local` file gated behind a dev-mode check.
 
 ```javascript
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 
 // Browser only: reCAPTCHA (and `self`) are unavailable during server rendering.
 if (typeof window !== "undefined") {
-  // Each branch checks its framework's exact env variable so a Vite app can't
-  // accidentally match the Next.js branch (and vice versa).
+  // Next.js: put NEXT_PUBLIC_APP_CHECK_DEBUG_TOKEN in gitignored .env.development.local
   if (
     typeof process !== "undefined" &&
-    process.env.NEXT_PUBLIC_APP_CHECK_DEBUG_TOKEN
+    process.env.NODE_ENV === "development"
   ) {
-    // ✅ SAFE: Next.js inlines NEXT_PUBLIC_* at build time; keep the value in a gitignored .env.local
     self.FIREBASE_APPCHECK_DEBUG_TOKEN =
-      process.env.NEXT_PUBLIC_APP_CHECK_DEBUG_TOKEN;
-  } else if (
-    typeof import.meta !== "undefined" &&
-    import.meta.env?.VITE_APPCHECK_DEBUG_TOKEN
-  ) {
-    // ✅ SAFE: Vite inlines VITE_* at build time; keep the value in a gitignored .env.local
-    self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN;
-  } else if (
-    (typeof process !== "undefined" && process.env.NODE_ENV === "development") ||
-    (typeof import.meta !== "undefined" && import.meta.env?.DEV)
-  ) {
-    // Dev fallback: auto-generate a debug token (printed to the browser console).
-    self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+      process.env.NEXT_PUBLIC_APP_CHECK_DEBUG_TOKEN || true;
   }
+  // Vite (ESM): put VITE_APP_CHECK_DEBUG_TOKEN in .env.development.local instead and use:
+  // if (import.meta.env.DEV) {
+  //   self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APP_CHECK_DEBUG_TOKEN || true;
+  // }
 
   initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider("/* reCAPTCHA site key */"),
