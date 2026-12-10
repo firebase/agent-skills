@@ -170,7 +170,7 @@ image-generation-capable `model`:
 import 'dart:io';
 import 'package:firebase_ai/firebase_ai.dart';
 
-// Prepare an image for the model to edit
+// Prepare an image for the model to edit (any Uint8List works, e.g. from image_picker)
 final image = await File('scones.jpg').readAsBytes();
 final imagePart = InlineDataPart('image/jpeg', image);
 

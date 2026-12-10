@@ -22,8 +22,8 @@ Flutter applications.
 > Firebase". The package `firebase_vertexai` has been replaced by `firebase_ai`.
 > Always use `firebase_ai` for new projects (`FirebaseAI.googleAI()` for the
 > Gemini Developer API or `FirebaseAI.agentPlatform()` for the Agent Platform
-> Gemini API; `FirebaseAI.vertexAI()` and the `auth:` / `appCheck:` parameters
-> were deprecated in `firebase_ai` v3.15.0 / v4.0.0 and removed on `main`). See
+> Gemini API; `auth:` / `appCheck:` were deprecated in `firebase_ai` v3.12.0,
+> `FirebaseAI.vertexAI()` in v3.15.0, and all three were removed in v5.0.0). See
 > the
 > [migration guide](https://firebase.google.com/docs/ai-logic/migrate-to-latest-sdk.md.txt).
 
@@ -47,7 +47,6 @@ Initialize Firebase before using AI Logic.
 
 ```dart
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 
@@ -77,9 +76,7 @@ import 'package:firebase_ai/firebase_ai.dart';
 
 Future<String> generateText(String prompt) async {
   // Limited-use App Check tokens are recommended (and required if you enforce
-  // replay protection). Pass the flag on the first FirebaseAI.googleAI() call
-  // for a FirebaseApp: the SDK caches the instance per app and backend, so the
-  // flag is ignored on later calls.
+  // replay protection in the Firebase console):
   final googleAI = FirebaseAI.googleAI(
     useLimitedUseAppCheckTokens: true,
   );
@@ -97,8 +94,8 @@ default). To send requests via the Agent Platform Gemini API instead, use
 `FirebaseAI.agentPlatform()` (optionally pass a
 [supported location](https://firebase.google.com/docs/ai-logic/locations?api=vertex)
 such as `FirebaseAI.agentPlatform(location: 'us-central1')`; `'global'` is the
-default location, and `FirebaseAI.vertexAI()` was deprecated in `v3.15.0` /
-`v4.0.0` and removed on `main`).
+default location, and `FirebaseAI.vertexAI()` was deprecated in `v3.15.0` and
+removed in `v5.0.0`).
 
 ## App Check Debug Provider
 
@@ -115,33 +112,31 @@ plugin is already added in [Installation](#installation)):
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
 
-// In main(), after `await Firebase.initializeApp();`
-await FirebaseAppCheck.instance.activate(
-  providerAndroid: kDebugMode
-      ? const AndroidDebugProvider()
-      : const AndroidPlayIntegrityProvider(),
-  providerApple: kDebugMode
-      ? const AppleDebugProvider()
-      : const AppleAppAttestProvider(),
-  providerWeb: kDebugMode
-      ? WebDebugProvider()
-      : ReCaptchaEnterpriseProvider('recaptcha-enterprise-site-key'),
-);
+// In main(), after `await Firebase.initializeApp(...)` and before calling
+// `FirebaseAI.googleAI()` or `FirebaseAI.agentPlatform()`:
+if (kDebugMode) {
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: const AndroidDebugProvider(),
+    providerApple: const AppleDebugProvider(),
+    providerWeb: WebDebugProvider(),
+  );
+}
 ```
 
 - Use `providerAndroid`, `providerApple`, and `providerWeb`. The older
-  `androidProvider` and `appleProvider` parameters (`AndroidProvider.debug`,
-  `AppleProvider.debug`) still appear in many examples but are deprecated.
+  `androidProvider`, `appleProvider`, and `webProvider` parameters
+  (`AndroidProvider.debug`, `AppleProvider.debug`) still appear in many examples
+  but were removed in `firebase_app_check` `0.5.0`.
 - Only use the debug providers in debug builds, as gated by `kDebugMode` above.
 - **App Check enforcement and replay protection**: Firebase AI Logic requires
   Firebase App Check to be enforced (learn about
   [using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt));
   if App Check is not configured in your app and enforced in the Firebase
   console, requests fail with `HTTP 403`. In addition, when **replay
-  protection** is enforced, the request MUST pass
-  `useLimitedUseAppCheckTokens: true` on the very first
-  `FirebaseAI.googleAI(...)` (or `FirebaseAI.agentPlatform(...)`) call for a
-  `FirebaseApp` so the SDK fetches limited-use tokens.
+  protection** is enforced, pass `useLimitedUseAppCheckTokens: true` to
+  `FirebaseAI.googleAI(...)` (or `FirebaseAI.agentPlatform(...)`) so the SDK
+  fetches limited-use tokens (on `firebase_ai` < 5.1.0, this must be passed on
+  the very first call for a `FirebaseApp`).
 - **CI/CD**: Pass the pre-provisioned token to all three debug providers, e.g.
   `debugToken: const String.fromEnvironment('APP_CHECK_DEBUG_TOKEN')`, and build
   with `--dart-define=APP_CHECK_DEBUG_TOKEN=<token>`.
@@ -151,5 +146,5 @@ await FirebaseAppCheck.instance.activate(
 - If the app uses `firebase_ai` 3.11.0 or lower, also set the `appCheck`
   parameter of `FirebaseAI.googleAI(...)` to `FirebaseAppCheck.instance`. Newer
   versions retrieve `FirebaseAppCheck` and `FirebaseAuth` automatically from
-  `FirebaseApp` (`appCheck:` and `auth:` were deprecated in v3.15.0 / v4.0.0,
-  omitted on `FirebaseAI.agentPlatform()`, and removed on `main`).
+  `FirebaseApp` (`appCheck:` and `auth:` were deprecated in `v3.12.0`, omitted
+  on `FirebaseAI.agentPlatform()`, and removed in `v5.0.0`).

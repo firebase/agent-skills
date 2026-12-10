@@ -188,8 +188,8 @@ Future<String> askWeather() async {
   final functionResponses = <FunctionResponse>[];
   for (final functionCall in response.functionCalls) {
     if (functionCall.name == 'fetchWeather') {
-      final city = functionCall.args['city']! as String;
-      final date = functionCall.args['date']! as String;
+      final city = functionCall.args['city'] as String? ?? '';
+      final date = functionCall.args['date'] as String? ?? '';
       final functionResult = await fetchWeather(city, date);
       functionResponses.add(
         FunctionResponse(functionCall.name, functionResult, id: functionCall.id),

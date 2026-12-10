@@ -142,5 +142,5 @@ final response = await model.generateContent([Content.text(prompt)]);
 
 // `response.text` is a JSON string that conforms to the schema.
 final json = jsonDecode(response.text ?? '{}') as Map<String, dynamic>;
-final characters = json['characters'] as List<dynamic>;
+final characters = (json['characters'] as List<dynamic>?) ?? const [];
 ```

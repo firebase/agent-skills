@@ -76,10 +76,10 @@ import 'package:firebase_ai/firebase_ai.dart';
 final model = FirebaseAI.googleAI().generativeModel(model: '<latest_supported_model>');
 
 final chat = model.startChat(history: [
-  Content.text('Hello, I am a user.'),
+  Content.text('Hello, I am a software engineer.'),
   Content.model([TextPart('Hello! How can I help you today?')]),
 ]);
 
-final response = await chat.sendMessage(Content.text('What is CBT?'));
+final response = await chat.sendMessage(Content.text('What should I learn next?'));
 print(response.text);
 ```
