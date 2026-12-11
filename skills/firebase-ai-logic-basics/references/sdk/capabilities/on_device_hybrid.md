@@ -1,6 +1,26 @@
 # On-Device & Hybrid Inference
 
+See the
+[Hybrid and on-device inference](https://firebase.google.com/docs/ai-logic/hybrid.md.txt)
+guide for full details.
+
+Reach for hybrid inference when a feature benefits from on-device execution
+(enhanced privacy, local context, inference at no cost, offline use) while still
+reaching every user through the cloud fallback. Jump to your platform below —
+Android and Web use Firebase AI Logic's `InferenceMode` APIs with Gemini Nano,
+iOS integrates with Apple's `FoundationModels` framework, and Flutter does not
+support hybrid on-device inference.
+
 ## Android (Kotlin)
+
+Official documentation:
+[Get started with hybrid inference on Android](https://firebase.google.com/docs/ai-logic/hybrid/android/get-started.md.txt)
+(see this guide for supported/unsupported on-device features and device
+requirements).
+
+> [!WARNING] **Experimental on Android.** Hybrid inference on Android uses
+> `@PublicPreviewAPI` in `firebase-ai` + `firebase-ai-ondevice` and may change
+> in backwards-incompatible ways.
 
 > [!IMPORTANT] **[AGENT] RESOLVING THE SDK VERSION DETERMINISTICALLY** Before
 > adding dependencies, query the latest available versions directly from the
@@ -27,10 +47,11 @@ dependencies {
 }
 ```
 
-Opt in to `@PublicPreviewAPI`, configure
-`OnDeviceConfig(mode = InferenceMode.PREFER_ON_DEVICE)`, optionally ensure the
-on-device model is downloaded via `model.onDeviceExtension`, and check
-`response.inferenceSource`:
+Opt in to `@PublicPreviewAPI`, configure `OnDeviceConfig(mode = ...)` (choose
+`InferenceMode.PREFER_ON_DEVICE`, `ONLY_ON_DEVICE`, `PREFER_IN_CLOUD`, or
+`ONLY_IN_CLOUD`), optionally check/download the on-device model via
+`model.onDeviceExtension`, and inspect `response.inferenceSource`
+(`InferenceSource.ON_DEVICE` vs `InferenceSource.IN_CLOUD`):
 
 ```kotlin
 import com.google.firebase.Firebase
@@ -76,6 +97,21 @@ suspend fun runHybridGeneration() {
     Log.d(TAG, "Source: ${response.inferenceSource} (onDevice=$usedOnDevice): ${response.text}")
 }
 ```
+
+### Android Troubleshooting
+
+- **`OnDeviceModelStatus.UNAVAILABLE` or `model.onDeviceExtension` is `null`**:
+  `UNAVAILABLE` means the device does not support AICore / Gemini Nano; with
+  `PREFER_ON_DEVICE`, requests automatically fall back to the cloud model. If
+  `model.onDeviceExtension` is `null`,
+  `com.google.firebase:firebase-ai-ondevice` is missing from `dependencies`.
+- **Requests unexpectedly run in the cloud or `ONLY_ON_DEVICE` throws**:
+  `PREFER_ON_DEVICE` falls back to the cloud when Gemini Nano is unavailable or
+  when a request uses a cloud-only feature (such as audio/PDF/URL inputs,
+  multi-turn chat, or tools). `ONLY_ON_DEVICE` throws when the on-device model
+  is unavailable or the input is unsupported, and may silently drop unsupported
+  fields like `tools` — use `ONLY_IN_CLOUD` for features that require the cloud
+  and check `response.inferenceSource`.
 
 ## iOS (Swift)
 
@@ -127,6 +163,17 @@ if #available(iOS 27.0, macOS 27.0, *) {
 > samples or docs (such as `hybrid/ios/get-started`) that still reference them,
 > and use `ai.geminiLanguageModel(name:)` above instead.
 
+### iOS Troubleshooting
+
+- **`Cannot find 'HybridModel'` or `'GenerativeModelSession'`**: these interim
+  APIs were removed in `firebase-ios-sdk` v13.0.0. Use
+  `ai.geminiLanguageModel(name:)` with Apple's `FoundationModels`
+  `LanguageModelSession` as shown above.
+- **Availability or compiler errors**: `ai.geminiLanguageModel(name:)` requires
+  Xcode 27 and `@available(iOS 27.0, macOS 27.0, *)`; wrap the call in
+  `if #available(...)` and fall back to `ai.generativeModel(modelName:)` on
+  earlier OS versions.
+
 ## Flutter (Dart)
 
 Hybrid on-device inference is not available via Firebase AI Logic on Flutter
@@ -137,15 +184,17 @@ Gemini API. See https://firebase.google.com/docs/ai-logic/hybrid.md.txt.
 
 Official documentation:
 [Get started with hybrid inference on Web](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started.md.txt)
+(see this guide for supported/unsupported on-device features, Chrome version and
+hardware requirements).
 
 On Web, on-device inference uses Chrome's built-in
 [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) on Chrome on
-Desktop (see the official guide above for current Chrome version and hardware
-requirements). For local development, enable
+Desktop (v139+). For local development, enable
 `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` and restart
 Chrome.
 
-Create the hybrid model with `mode: InferenceMode.PREFER_ON_DEVICE`, call
+Create the hybrid model with `mode` (`InferenceMode.PREFER_ON_DEVICE`,
+`ONLY_ON_DEVICE`, `PREFER_IN_CLOUD`, or `ONLY_IN_CLOUD`), call
 `initializeDeviceModel()` on or after an end-user interaction (and before the
 first request) to download and initialize Gemini Nano, then call
 `generateContent` and inspect `result.response.inferenceSource`. Downloading the
@@ -185,7 +234,8 @@ document.querySelector("#generate").addEventListener("click", async () => {
 To override the SDK's default cloud-hosted fallback model or request structured
 output from both paths, configure `inCloudParams` and `onDeviceParams` together
 (when you pass `inCloudParams`, you must also set its `model`; otherwise the SDK
-throws a `NO_MODEL` error):
+throws a `NO_MODEL` error). Do not pass `temperature` or `topK` in
+`onDeviceParams.createOptions`:
 
 ```javascript
 import { getGenerativeModel, InferenceMode, Schema } from "firebase/ai";
@@ -215,3 +265,18 @@ const hybridModel = getGenerativeModel(ai, {
 For enum output use `Schema.enumString({ enum: [...] })` with
 `responseMimeType: "text/x.enum"` in `inCloudParams` and the same schema as the
 `responseConstraint`.
+
+### Web Troubleshooting
+
+- **Requests always fall back to the cloud when Gemini Nano is
+  `"downloadable"`**: call `await hybridModel.initializeDeviceModel()` inside a
+  user gesture handler — `generateContent` does not trigger a new model download
+  on its own.
+- **Works locally but not for some end users**: on-device inference requires
+  Chrome on Desktop v139+ with Gemini Nano available. If the browser does not
+  expose the `LanguageModel` API, requests run in the cloud — check
+  `result.response.inferenceSource`.
+- **`NO_MODEL` error when creating the model**: if you pass `inCloudParams`, you
+  must include `model` inside `inCloudParams`.
+- **`countTokens` throws in `ONLY_ON_DEVICE` mode**: token counting is not
+  supported on-device on Web (and queries the cloud model in hybrid modes).
