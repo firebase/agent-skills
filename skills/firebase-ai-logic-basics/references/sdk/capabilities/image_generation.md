@@ -18,7 +18,7 @@ import com.google.firebase.ai.type.ResponseModality
 import com.google.firebase.ai.type.generationConfig
 
 // Create a `GenerativeModel` instance with a Gemini model that supports image output.
-// [AGENT] Replace "<latest_supported_image_model>" with the latest Nano Banana model from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_image_model>" with the latest Nano Banana model from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
     modelName = "<latest_supported_image_model>",
     // Configure the model to respond with images only.

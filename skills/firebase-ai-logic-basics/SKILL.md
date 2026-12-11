@@ -10,7 +10,7 @@ metadata:
 # Firebase AI Logic Basics
 
 Official documentation:
-[Firebase AI Logic](https://firebase.google.com/docs/ai-logic.md.txt)
+[Firebase AI Logic](https://firebase.google.com/docs/ai-logic.md)
 
 ## Overview
 
@@ -96,7 +96,7 @@ Before writing code, read the Android reference listed under
 [Initialization Code References](#initialization-code-references).
 
 More info in
-[Firebase AI Logic Getting Started](https://firebase.google.com/docs/ai-logic/get-started.md.txt)
+[Firebase AI Logic Getting Started](https://firebase.google.com/docs/ai-logic/get-started.md)
 
 ______________________________________________________________________
 
@@ -105,9 +105,9 @@ ______________________________________________________________________
 > [!WARNING] **CRITICAL: Always look up the latest supported model names:**
 > Before writing any `generativeModel` or `getGenerativeModel` call, you MUST
 > actively fetch or read the
-> [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
+> [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md)
 > (for example via
-> `curl -sL https://firebase.google.com/docs/ai-logic/models.md.txt` or a web
+> `curl -sL https://firebase.google.com/docs/ai-logic/models.md` or a web
 > fetch tool) to determine the latest supported Gemini model IDs for your task.
 > Never guess a model name from memory, and do **NOT** use retired or deprecated
 > models—always consult the official models documentation above.
@@ -162,7 +162,7 @@ snippets for Android (Kotlin).
 ### Generate Images with Nano Banana
 
 > [!WARNING] **Use current Image model names:** Always check the
-> [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
+> [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md)
 > for the currently supported image generation (Nano Banana) model names.
 
 - Requires an upgraded Blaze pay-as-you-go billing plan.
@@ -181,7 +181,7 @@ Enforce a specific JSON schema for the response.
 
 Hybrid inference runs prompts with an on-device model when one is available and
 falls back to a cloud-hosted model otherwise (or vice versa). More info in the
-[hybrid and on-device documentation](https://firebase.google.com/docs/ai-logic/hybrid.md.txt).
+[hybrid and on-device documentation](https://firebase.google.com/docs/ai-logic/hybrid.md).
 
 ______________________________________________________________________
 
@@ -191,9 +191,9 @@ ______________________________________________________________________
 
 `GenerationConfig` and `systemInstruction` apply across text, multimodal, chat,
 streaming, and structured output requests—consult
-[Control output with model parameters](https://firebase.google.com/docs/ai-logic/model-parameters.md.txt)
+[Control output with model parameters](https://firebase.google.com/docs/ai-logic/model-parameters.md)
 and
-[Use system instructions](https://firebase.google.com/docs/ai-logic/system-instructions.md.txt)
+[Use system instructions](https://firebase.google.com/docs/ai-logic/system-instructions.md)
 for currently supported options.
 
 > [!WARNING] **Do NOT set unsupported sampling parameters:** Do **not** set
@@ -205,7 +205,7 @@ for currently supported options.
 
 Do **not** configure custom `safetySettings` unless the app has an exceptional
 requirement. For those exceptional cases, consult
-[Adjust safety settings](https://firebase.google.com/docs/ai-logic/safety-settings.md.txt).
+[Adjust safety settings](https://firebase.google.com/docs/ai-logic/safety-settings.md).
 
 ______________________________________________________________________
 
@@ -218,7 +218,7 @@ ______________________________________________________________________
 > using your API quota and accessing your backend resources.
 
 See
-[App Check for Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt)
+[App Check for Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md)
 for setup instructions using Play Integrity or reCAPTCHA Enterprise on Android.
 
 #### App Check Debug Tokens for Local Development & CI/CD
@@ -265,7 +265,7 @@ attestation.
 Consider that you do not need to hardcode model names (e.g., a specific model
 version string). Use Firebase Remote Config to update model versions dynamically
 without deploying new client code. See
-[Changing model names remotely](https://firebase.google.com/docs/ai-logic/change-model-name-remotely.md.txt)
+[Changing model names remotely](https://firebase.google.com/docs/ai-logic/change-model-name-remotely.md)
 
 ______________________________________________________________________
 
@@ -279,9 +279,9 @@ ______________________________________________________________________
 > [!WARNING] **CRITICAL: Always look up the latest supported model names:**
 > Before writing any `generativeModel` or `getGenerativeModel` call, you MUST
 > actively fetch or read the
-> [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
+> [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md)
 > (for example via
-> `curl -sL https://firebase.google.com/docs/ai-logic/models.md.txt` or a web
+> `curl -sL https://firebase.google.com/docs/ai-logic/models.md` or a web
 > fetch tool) to determine the latest supported Gemini model IDs for your task.
 > Never guess a model name from memory, and do **NOT** use retired or deprecated
 > models—always consult the official models documentation above.
