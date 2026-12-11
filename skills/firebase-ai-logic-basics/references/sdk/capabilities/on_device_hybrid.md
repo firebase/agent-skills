@@ -1,7 +1,7 @@
 # On-Device & Hybrid Inference
 
 See the
-[Hybrid and on-device inference](https://firebase.google.com/docs/ai-logic/hybrid.md.txt)
+[Hybrid and on-device inference](https://firebase.google.com/docs/ai-logic/hybrid.md)
 guide for full details.
 
 Reach for hybrid inference when a feature benefits from on-device execution
@@ -14,7 +14,7 @@ support hybrid on-device inference.
 ## Android (Kotlin)
 
 Official documentation:
-[Get started with hybrid inference on Android](https://firebase.google.com/docs/ai-logic/hybrid/android/get-started.md.txt)
+[Get started with hybrid inference on Android](https://firebase.google.com/docs/ai-logic/hybrid/android/get-started.md)
 (see this guide for supported/unsupported on-device features and device
 requirements).
 
@@ -66,7 +66,7 @@ import com.google.firebase.ai.type.PublicPreviewAPI
 
 @OptIn(PublicPreviewAPI::class)
 suspend fun runHybridGeneration() {
-    // [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+    // [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
     val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
         modelName = "<latest_supported_model>",
         onDeviceConfig = OnDeviceConfig(
@@ -116,7 +116,7 @@ suspend fun runHybridGeneration() {
 ## iOS (Swift)
 
 Official documentation:
-[Access Gemini models using Apple's Foundation Models framework](https://firebase.google.com/docs/ai-logic/apple-foundation-models-framework/get-started.md.txt)
+[Access Gemini models using Apple's Foundation Models framework](https://firebase.google.com/docs/ai-logic/apple-foundation-models-framework/get-started.md)
 
 Apple platforms do not ship Gemini Nano; instead, local inference uses Apple's
 on-device `FoundationModels` framework on Apple Intelligence–enabled devices.
@@ -136,7 +136,7 @@ import FoundationModels
 
 let ai = FirebaseAI.firebaseAI(backend: .googleAI())
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 if #available(iOS 27.0, macOS 27.0, *) {
     let cloudModel = ai.geminiLanguageModel(name: "<latest_supported_model>")
 
@@ -178,12 +178,12 @@ if #available(iOS 27.0, macOS 27.0, *) {
 
 Hybrid on-device inference is not available via Firebase AI Logic on Flutter
 (including Flutter web); the `firebase_ai` package always calls the cloud-hosted
-Gemini API. See https://firebase.google.com/docs/ai-logic/hybrid.md.txt.
+Gemini API. See https://firebase.google.com/docs/ai-logic/hybrid.md.
 
 ## Web (JavaScript)
 
 Official documentation:
-[Get started with hybrid inference on Web](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started.md.txt)
+[Get started with hybrid inference on Web](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started.md)
 (see this guide for supported/unsupported on-device features, Chrome version and
 hardware requirements).
 
@@ -244,7 +244,7 @@ const jsonSchema = Schema.object({
   properties: { name: Schema.string(), species: Schema.string() },
 });
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 const hybridModel = getGenerativeModel(ai, {
   mode: InferenceMode.PREFER_ON_DEVICE,
   // Cloud-hosted model settings (overrides the SDK's default cloud model)

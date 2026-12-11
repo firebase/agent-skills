@@ -1,7 +1,7 @@
 # Multimodal Input
 
 Official documentation:
-[Supported input files and requirements](https://firebase.google.com/docs/ai-logic/input-file-requirements.md.txt)
+[Supported input files and requirements](https://firebase.google.com/docs/ai-logic/input-file-requirements.md)
 
 Multimodal input lets you send images, audio, video, and documents (PDF or plain
 text) together with a text prompt in a single request, so the model can caption,
@@ -10,7 +10,7 @@ input works with both `generateContent` and `generateContentStream`. Reach for
 it whenever the user's request involves *understanding* a file rather than
 producing one (generating images is a separate capability). It works with the
 general-purpose Gemini models listed in the
-[models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt).
+[models documentation](https://firebase.google.com/docs/ai-logic/models.md).
 
 ## Configuration
 
@@ -29,17 +29,17 @@ general-purpose Gemini models listed in the
 >   Storage for Firebase `gs://` URLs instead.
 > - Cloud Storage URLs are only accepted by the Agent Platform Gemini API
 >   provider (requires the Blaze plan); see
->   [Include large files using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt).
+>   [Include large files using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md).
 > - The Gemini Developer API (this skill's default) only accepts YouTube video
 >   URLs as URL input.
 
 For supported MIME types, size and count limits, and best practices, always
 consult the official guides:
-[Analyze images](https://firebase.google.com/docs/ai-logic/analyze-images.md.txt),
-[Analyze audio](https://firebase.google.com/docs/ai-logic/analyze-audio.md.txt),
-[Analyze video](https://firebase.google.com/docs/ai-logic/analyze-video.md.txt),
+[Analyze images](https://firebase.google.com/docs/ai-logic/analyze-images.md),
+[Analyze audio](https://firebase.google.com/docs/ai-logic/analyze-audio.md),
+[Analyze video](https://firebase.google.com/docs/ai-logic/analyze-video.md),
 and
-[Analyze documents (like PDFs)](https://firebase.google.com/docs/ai-logic/analyze-documents.md.txt).
+[Analyze documents (like PDFs)](https://firebase.google.com/docs/ai-logic/analyze-documents.md).
 
 Prompting tips: place a single file *before* the text prompt, and when sending
 several images give each an index in the prompt (`image 1`, `image 2`, ...) so
@@ -57,7 +57,7 @@ import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.content
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel("<latest_supported_model>")
 
 val image1: Bitmap = ... // Load your bitmap
@@ -94,7 +94,7 @@ Cloud Storage for Firebase URL (Agent Platform Gemini API provider only): use
 place of `inlineData(...)` inside the same `content { }` block.
 
 See the documentation to learn about required setup and permissions for
-[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt).
+[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md).
 
 ## iOS (Swift)
 
@@ -106,7 +106,7 @@ images:
 import FirebaseAILogic
 import UIKit
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 let model = FirebaseAI.firebaseAI(backend: .googleAI()).generativeModel(modelName: "<latest_supported_model>")
 
 guard let image = UIImage(named: "scones") else { fatalError("Image file not found.") }
@@ -133,7 +133,7 @@ Cloud Storage for Firebase URL (Agent Platform Gemini API provider only): pass
 in place of the `InlineDataPart`.
 
 See the documentation to learn about required setup and permissions for
-[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt).
+[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md).
 
 ## Flutter (Dart)
 
@@ -144,7 +144,7 @@ single `Content.multi` message:
 import 'dart:io';
 import 'package:firebase_ai/firebase_ai.dart';
 
-// [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 final model = FirebaseAI.googleAI().generativeModel(model: '<latest_supported_model>');
 
 // Provide a text prompt to include with the image
@@ -174,7 +174,7 @@ Cloud Storage for Firebase URL (Agent Platform Gemini API provider only): use
 `InlineDataPart` inside `Content.multi`.
 
 See the documentation to learn about required setup and permissions for
-[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt).
+[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md).
 
 ## Web (JavaScript)
 
@@ -185,7 +185,7 @@ import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
 
 // Initialize the Gemini Developer API backend service.
 const ai = getAI(app, { backend: new GoogleAIBackend() });
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 const model = getGenerativeModel(ai, { model: "<latest_supported_model>" });
 
 // Helper to convert file to base64 generic object
@@ -231,7 +231,7 @@ Cloud Storage for Firebase URL (Agent Platform Gemini API provider only): pass
 in place of the `inlineData` part.
 
 See the documentation to learn about required setup and permissions for
-[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt).
+[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md).
 
 ## Troubleshooting
 
@@ -239,10 +239,10 @@ See the documentation to learn about required setup and permissions for
   Compress or downscale images, trim audio/video, split long PDFs, or upload the
   file to Cloud Storage for Firebase and pass its `gs://` URL (Agent Platform
   Gemini API provider only; see
-  [Include large files using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt)).
+  [Include large files using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md)).
 - **Unsupported MIME type / file format errors**: check the supported MIME types
   and per-request limits in
-  [Supported input files and requirements](https://firebase.google.com/docs/ai-logic/input-file-requirements.md.txt)
+  [Supported input files and requirements](https://firebase.google.com/docs/ai-logic/input-file-requirements.md)
   (for example, convert HEIC or GIF images to a supported format before
   sending). On Web, `file.type` can be an empty string for files the browser
   does not recognize; set `mimeType` explicitly in that case.

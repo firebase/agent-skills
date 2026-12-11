@@ -1,7 +1,7 @@
 # Firebase AI Logic on Web (JavaScript)
 
 Official documentation:
-[Get started with Firebase AI Logic on Web](https://firebase.google.com/docs/ai-logic/get-started.md.txt)
+[Get started with Firebase AI Logic on Web](https://firebase.google.com/docs/ai-logic/get-started.md)
 
 ## Installation
 
@@ -18,7 +18,7 @@ npm install firebase@latest
 > still imports from `firebase/vertexai`, calls `getVertexAI`, or uses
 > `VertexAIBackend` (removed in `firebase@13.0.0` / `@firebase/ai@3.0.0`),
 > migrate it; do not generate new code against the old entry point. See the
-> [migration guide](https://firebase.google.com/docs/ai-logic/migrate-to-latest-sdk.md.txt).
+> [migration guide](https://firebase.google.com/docs/ai-logic/migrate-to-latest-sdk.md).
 
 ## Initialization Pattern
 
@@ -47,7 +47,7 @@ const ai = getAI(app, {
   useLimitedUseAppCheckTokens: true,
 });
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 const model = getGenerativeModel(ai, { model: "<latest_supported_model>" });
 ```
 
@@ -61,7 +61,7 @@ location, and `VertexAIBackend` was removed in `firebase@13.0.0`).
 ### App Check Enforcement and Replay Protection
 
 Firebase AI Logic requires Firebase App Check to be enforced (learn about
-[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt)).
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md)).
 If App Check is not configured in your app and enforced in the Firebase console,
 requests fail with `HTTP 403`.
 
@@ -100,7 +100,7 @@ async function generateText(prompt) {
 
 For production builds, configure the official reCAPTCHA Enterprise attestation
 provider. Learn more about
-[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md).
 
 App Check debug tokens for local development and CI/CD:
 
@@ -155,5 +155,5 @@ if (typeof window !== "undefined") {
 > the block above from client-side code only (for example a `"use client"`
 > component or inside `useEffect`), never during SSR. If server-rendered code
 > must call Firebase AI Logic, use
-> [`initializeServerApp`](https://firebase.google.com/docs/web/ssr-apps.md.txt)
+> [`initializeServerApp`](https://firebase.google.com/docs/web/ssr-apps.md)
 > and pass it the App Check token obtained on the client.
