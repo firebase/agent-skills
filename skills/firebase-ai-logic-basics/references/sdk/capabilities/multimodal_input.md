@@ -12,7 +12,7 @@ import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.content
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel("<latest_supported_model>")
 
 val image1: Bitmap = ... // Load your bitmap
@@ -49,4 +49,4 @@ Cloud Storage for Firebase URL (Agent Platform Gemini API provider only): use
 place of `inlineData(...)` inside the same `content { }` block.
 
 See the documentation to learn about required setup and permissions for
-[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt).
+[including large files in requests using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md).

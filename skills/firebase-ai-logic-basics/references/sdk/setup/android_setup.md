@@ -1,7 +1,7 @@
 # Firebase AI Logic on Android (Kotlin)
 
 Official documentation:
-[Get started with Firebase AI Logic on Android](https://firebase.google.com/docs/ai-logic/get-started.md.txt)
+[Get started with Firebase AI Logic on Android](https://firebase.google.com/docs/ai-logic/get-started.md)
 
 First, ensure you have initialized the Firebase App (see `firebase-basics`
 skill). Then, initialize the AI Logic service as below
@@ -56,7 +56,7 @@ dependencies {
 > still depends on `com.google.firebase:firebase-vertexai` or calls
 > `Firebase.vertexAI` / `GenerativeBackend.vertexAI()`, migrate it; do not
 > generate new code against the old library. See the
-> [migration guide](https://firebase.google.com/docs/ai-logic/migrate-to-latest-sdk.md.txt).
+> [migration guide](https://firebase.google.com/docs/ai-logic/migrate-to-latest-sdk.md).
 
 ______________________________________________________________________
 
@@ -82,7 +82,7 @@ class MainActivity : AppCompatActivity() {
             useLimitedUseAppCheckTokens = true
         )
 
-        // [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+        // [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
         val model = ai.generativeModel("<latest_supported_model>")
 
         // Generate content
@@ -109,7 +109,7 @@ is the default location, and `GenerativeBackend.vertexAI()` was removed in
 #### App Check Enforcement and Replay Protection on Android
 
 Firebase AI Logic requires Firebase App Check to be enforced (learn about
-[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt)).
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md)).
 If App Check is not configured in your app and enforced in the Firebase console,
 requests are rejected with `HTTP 403`.
 
@@ -150,7 +150,7 @@ class MainActivity : ComponentActivity() {
             backend = GenerativeBackend.googleAI(),
             useLimitedUseAppCheckTokens = true
         )
-        // [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+        // [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
         val model = ai.generativeModel("<latest_supported_model>")
 
         lifecycleScope.launch {
@@ -171,7 +171,7 @@ ______________________________________________________________________
 
 For production builds, configure an official Android attestation provider (Play
 Integrity or reCAPTCHA Enterprise). Learn more about
-[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md).
 
 For App Check debug tokens during local development and CI/CD, add the App Check
 debug dependencies in `app/build.gradle.kts` (`debugImplementation` for
