@@ -83,3 +83,9 @@ Return your assessment in JSON format using the following structure:
   ]
 }
 ```
+
+## References
+
+- **Firebase Security Rules Official Documentation**
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read [https://firebase.google.com/docs/rules/llms.txt](https://firebase.google.com/docs/rules/llms.txt), [https://firebase.google.com/docs/firestore/llms.txt](https://firebase.google.com/docs/firestore/llms.txt), and [https://firebase.google.com/docs/storage/llms.txt](https://firebase.google.com/docs/storage/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any documentation page URL to retrieve clean Markdown (for example, [https://firebase.google.com/docs/rules/basics.md](https://firebase.google.com/docs/rules/basics.md)).

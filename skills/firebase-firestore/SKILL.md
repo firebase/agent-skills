@@ -110,3 +110,6 @@ corresponding reference guides:
   [flutter_setup.md](references/enterprise/flutter_setup.md)
 
 - **Indexes**: Read [indexes.md](references/enterprise/indexes.md)
+- **Cloud Firestore Official Documentation**
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read [https://firebase.google.com/docs/firestore/llms.txt](https://firebase.google.com/docs/firestore/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any documentation page URL to retrieve clean Markdown (for example, [https://firebase.google.com/docs/firestore/quickstart.md](https://firebase.google.com/docs/firestore/quickstart.md)).

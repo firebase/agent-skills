@@ -1,14 +1,16 @@
 ---
 name: firebase-ai-logic-basics
 description: >-
-  Integrates Firebase AI Logic (formerly Vertex AI for Firebase) into mobile and web apps (Android, iOS, Web, and Flutter) to call Gemini models from client code. Use when provisioning or initializing Firebase AI Logic, or adding Gemini features to an app: text generation, multimodal input, chat, streaming, structured output, hybrid on-device inference, App Check protection, or switching models with Remote Config.
-version: 1.0.1
+  Integrates Firebase AI Logic (formerly Vertex AI for Firebase) into mobile and web apps (Android, iOS, Web, and Flutter) to call Gemini models from client code. Use when provisioning or initializing Firebase AI Logic, or adding Gemini features to an app: text generation, multimodal input, chat, streaming, structured output, function calling, Google Search grounding, image generation (Nano Banana), text-to-speech, hybrid on-device inference, App Check protection, or switching models with Remote Config.
 metadata:
   author: Google LLC
   category: AiAndMachineLearning
 ---
 
 # Firebase AI Logic Basics
+
+Official documentation:
+[Firebase AI Logic](https://firebase.google.com/docs/ai-logic.md.txt)
 
 ## Overview
 
@@ -20,8 +22,8 @@ Firebase".
 
 It supports the two Gemini API providers:
 
-- **Gemini Developer API**: It has a free tier ideal for prototyping, and
-  pay-as-you-go for production
+- **Gemini Developer API**: The default provider; has a free tier and
+  pay-as-you-go pricing
 - **Agent Platform Gemini API** (formerly branded Vertex AI): Ideal for scale
   with enterprise-grade production readiness, requires Blaze pricing plan
 
@@ -107,16 +109,22 @@ ______________________________________________________________________
 
 ## Core Capabilities
 
-> [!WARNING] **CRITICAL: Use current model names:** Always check the
+> [!WARNING] **CRITICAL: Always look up the latest supported model names:**
+> Before writing any `generativeModel` or `getGenerativeModel` call, you MUST
+> actively fetch or read the
 > [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
-> for the currently supported model names. Do NOT use any Gemini 1.x or Gemini
-> 2.x models (such as `gemini-1.5-flash`, `gemini-1.5-pro`, `gemini-2.0-flash`,
-> `gemini-2.0-pro`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`, or
-> `gemini-2.5-pro`), as older models are deprecated or shut down. Always use a
-> currently supported Gemini 3+ model; if URL access is blocked in your
-> environment, proceed directly without searching local files.
+> (for example via
+> `curl -sL https://firebase.google.com/docs/ai-logic/models.md.txt` or a web
+> fetch tool) to determine the latest supported Gemini model IDs for your task.
+> Never guess a model name from memory, and do **NOT** use retired or deprecated
+> models—always consult the official models documentation above.
 
 ### Text-Only Generation
+
+See the [Text Generation Guide](references/sdk/capabilities/text_generation.md)
+for single-turn `generateContent` across Android, iOS, Flutter, and Web. For
+generation config and safety settings, see
+[Model Configuration & Safety Settings](#model-configuration--safety-settings).
 
 ### Multimodal (Text + Images/Audio/Video/PDF input)
 
@@ -124,19 +132,27 @@ Firebase AI Logic allows Gemini models to analyze image files directly from your
 app. This enables features like creating captions, answering questions about
 images, detecting objects, and categorizing images. Beyond images, Gemini can
 analyze other media types like audio, video, and PDFs by passing them as inline
-data with their MIME type. For files larger than 20 megabytes (which can cause
-HTTP 413 errors as inline data), store them in Cloud Storage for Firebase and
-pass their URLs to the Gemini Developer API.
+data with their MIME type, with both `generateContent` and
+`generateContentStream`. For large files that exceed inline request size limits
+(which can cause HTTP 413 errors), store them in Cloud Storage for Firebase and
+pass their `gs://` URLs via file data parts
+(`FileDataPart`/`FileData`/`fileData`) using the Agent Platform Gemini API
+(formerly branded Vertex AI, which requires the Blaze plan); see
+[Include large files using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt).
+See the
+[Multimodal Input Guide](references/sdk/capabilities/multimodal_input.md).
 
 ### Chat Session (Multi-turn)
 
-Maintain history automatically using `startChat`.
+Maintain history automatically using `startChat`. See the
+[Multi-Turn Chat Guide](references/sdk/capabilities/chat.md).
 
 ### Streaming Responses
 
 To improve the user experience by showing partial results as they arrive (like a
 typing effect), use `generateContentStream` instead of `generateContent` for
-faster display of results.
+faster display of results. See the
+[Streaming Responses Guide](references/sdk/capabilities/streaming.md).
 
 ### Text-to-Speech (TTS) Generation
 
@@ -158,7 +174,8 @@ models:
   - Client-side decoding and playback of 24 kHz 16-bit linear PCM (`audio/l16`)
     or WAV container format (`audio/x-wav`)
 
-See the [Text-to-Speech (TTS) Generation Guide](references/tts_generation.md)
+See the
+[Text-to-Speech (TTS) Generation Guide](references/sdk/capabilities/text_to_speech.md)
 for full implementation details, streaming patterns, and copy-paste code
 snippets for iOS (Swift), Android (Kotlin), and Web.
 
@@ -168,9 +185,15 @@ snippets for iOS (Swift), Android (Kotlin), and Web.
 > [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
 > for the currently supported image generation (Nano Banana) model names.
 
-- Requires an upgraded Blaze pay-as-you-go billing plan.
+- Requires the Firebase project to be on the pay-as-you-go Blaze pricing plan.
+- See the
+  [Image Generation Guide](references/sdk/capabilities/image_generation.md).
 
 ### Search Grounding with the built in googleSearch tool
+
+Ground model responses in live Google Search results with the built-in
+`googleSearch` tool. See the
+[Search Grounding Guide](references/sdk/capabilities/search_grounding.md).
 
 ______________________________________________________________________
 
@@ -183,7 +206,14 @@ for iOS, JavaScript for web apps, Dart for Flutter, and C Sharp for Unity.
 
 ### Structured Output (JSON)
 
-Enforce a specific JSON schema for the response.
+Enforce a specific JSON schema for the response. See the
+[Structured Output Guide](references/sdk/capabilities/structured_output.md).
+
+### Function Calling (Tools)
+
+Define custom tools (`FunctionDeclaration`) that the model can request your app
+to execute. See the
+[Function Calling Guide](references/sdk/capabilities/function_calling.md).
 
 ### On-Device AI (Hybrid)
 
@@ -191,7 +221,32 @@ Hybrid inference runs prompts with an on-device model when one is available and
 falls back to a cloud-hosted model otherwise (or vice versa). Availability and
 setup steps differ by platform, more info in the
 [hybrid and on-device documentation](https://firebase.google.com/docs/ai-logic/hybrid.md.txt),
-which links to each platform's guide.
+which links to each platform's guide, and in the
+[On-Device & Hybrid Inference Guide](references/sdk/capabilities/on_device_hybrid.md).
+
+______________________________________________________________________
+
+## Model Configuration & Safety Settings
+
+### Generation Configuration & System Instructions
+
+`GenerationConfig` and `systemInstruction` apply across text, multimodal, chat,
+streaming, and structured output requests—consult
+[Control output with model parameters](https://firebase.google.com/docs/ai-logic/model-parameters.md.txt)
+and
+[Use system instructions](https://firebase.google.com/docs/ai-logic/system-instructions.md.txt)
+for currently supported options.
+
+> [!WARNING] **Do NOT set unsupported sampling parameters:** Do **not** set
+> `temperature`, `topP`, `topK`, `candidateCount`, `presencePenalty`, or
+> `frequencyPenalty` in `GenerationConfig`. These parameters are unsupported and
+> cause unexpected behavior or `HTTP 400` errors.
+
+### Safety Settings
+
+Do **not** configure custom `safetySettings` unless the app has an exceptional
+requirement. For those exceptional cases, consult
+[Adjust safety settings](https://firebase.google.com/docs/ai-logic/safety-settings.md.txt).
 
 ______________________________________________________________________
 
@@ -261,35 +316,52 @@ ______________________________________________________________________
 - **Android (Kotlin)**
 
   - Gemini API Provider: Gemini Developer API
-  - Reference: [usage_patterns_android.md](references/usage_patterns_android.md)
+  - Reference: [android_setup.md](references/sdk/setup/android_setup.md)
 
 - **iOS (Swift)**
 
   - Gemini API Provider: Gemini Developer API
-  - Reference: [ios_setup.md](references/ios_setup.md)
+  - Reference: [ios_setup.md](references/sdk/setup/ios_setup.md)
 
 - **Web Modular API**
 
   - Gemini API Provider: Gemini Developer API
-  - Reference: [usage_patterns_web.md](references/usage_patterns_web.md)
+  - Reference: [web_setup.md](references/sdk/setup/web_setup.md)
 
 - **Flutter (Dart)**
 
   - Gemini API Provider: Gemini Developer API
-  - Reference: [flutter_setup.md](references/flutter_setup.md)
+  - Reference: [flutter_setup.md](references/sdk/setup/flutter_setup.md)
 
-> [!WARNING] **CRITICAL: Use current model names:** Always check the
+> [!WARNING] **CRITICAL: Always look up the latest supported model names:**
+> Before writing any `generativeModel` or `getGenerativeModel` call, you MUST
+> actively fetch or read the
 > [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
-> for the currently supported model names. Do NOT use any Gemini 1.x or Gemini
-> 2.x models (such as `gemini-1.5-flash`, `gemini-2.0-flash`,
-> `gemini-2.5-flash`, or `gemini-2.5-flash-lite`), as older models are
-> deprecated or shut down.
+> (for example via
+> `curl -sL https://firebase.google.com/docs/ai-logic/models.md.txt` or a web
+> fetch tool) to determine the latest supported Gemini model IDs for your task.
+> Never guess a model name from memory, and do **NOT** use retired or deprecated
+> models—always consult the official models documentation above.
 
 ## References
 
-[Android (Kotlin) SDK usage patterns](references/usage_patterns_android.md)
-[iOS SDK code examples and usage patterns](references/ios_setup.md)
-[Web SDK setup, code examples, and usage patterns](references/usage_patterns_web.md)
-
-[Flutter SDK code examples and usage patterns](references/flutter_setup.md)
-[Client-side Text-to-Speech (TTS) generation](references/tts_generation.md)
+- [Android (Kotlin) SDK setup](references/sdk/setup/android_setup.md)
+- [iOS (Swift) SDK setup](references/sdk/setup/ios_setup.md)
+- [Web (JavaScript) SDK setup](references/sdk/setup/web_setup.md)
+- [Flutter (Dart) SDK setup](references/sdk/setup/flutter_setup.md)
+- [Text generation](references/sdk/capabilities/text_generation.md)
+- [Multimodal input (images, audio, video, PDF)](references/sdk/capabilities/multimodal_input.md)
+- [Multi-turn chat](references/sdk/capabilities/chat.md)
+- [Streaming responses](references/sdk/capabilities/streaming.md)
+- [Structured output (JSON Schema)](references/sdk/capabilities/structured_output.md)
+- [Function calling (tools)](references/sdk/capabilities/function_calling.md)
+- [Search grounding (googleSearch)](references/sdk/capabilities/search_grounding.md)
+- [Image generation (Nano Banana)](references/sdk/capabilities/image_generation.md)
+- [On-device & hybrid inference](references/sdk/capabilities/on_device_hybrid.md)
+- [Client-side Text-to-Speech (TTS) generation](references/sdk/capabilities/text_to_speech.md)
+- **Firebase AI Logic Official Documentation**
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read
+    [https://firebase.google.com/docs/ai-logic/llms.txt](https://firebase.google.com/docs/ai-logic/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any
+    documentation page URL to retrieve clean Markdown (for example,
+    [https://firebase.google.com/docs/ai-logic/get-started.md](https://firebase.google.com/docs/ai-logic/get-started.md)).

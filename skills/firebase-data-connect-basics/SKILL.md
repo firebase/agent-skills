@@ -193,3 +193,9 @@ For complete, working code examples of schemas and operations, see
 
 For ready-to-use starter templates (CRUD, user-owned resources, many-to-many,
 YAML configs, SDK init), see **[templates.md](templates.md)**.
+
+## References
+
+- **Firebase SQL Connect Official Documentation**
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read [https://firebase.google.com/docs/sql-connect/llms.txt](https://firebase.google.com/docs/sql-connect/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any documentation page URL to retrieve clean Markdown (for example, [https://firebase.google.com/docs/sql-connect/quickstart.md](https://firebase.google.com/docs/sql-connect/quickstart.md)).

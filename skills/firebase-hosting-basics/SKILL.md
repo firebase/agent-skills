@@ -66,3 +66,9 @@ npx -y firebase-tools@latest emulators:start --only hosting
 ```
 
 This serves your app at `http://localhost:5000` by default.
+
+## References
+
+- **Firebase Hosting Official Documentation**
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read [https://firebase.google.com/docs/hosting/llms.txt](https://firebase.google.com/docs/hosting/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any documentation page URL to retrieve clean Markdown (for example, [https://firebase.google.com/docs/hosting/quickstart.md](https://firebase.google.com/docs/hosting/quickstart.md)).

@@ -128,3 +128,9 @@ Enable other providers in the Firebase Console.
 Secure your data using `request.auth` in Firestore/Storage rules.
 
 See [references/security_rules.md](references/security_rules.md).
+
+## References
+
+- **Firebase Authentication Official Documentation**
+  - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read [https://firebase.google.com/docs/auth/llms.txt](https://firebase.google.com/docs/auth/llms.txt).
+  - **Markdown versions of each page (`*.md`)**: Append `.md` to any documentation page URL to retrieve clean Markdown (for example, [https://firebase.google.com/docs/auth/where-to-start.md](https://firebase.google.com/docs/auth/where-to-start.md)).
