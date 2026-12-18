@@ -1,7 +1,7 @@
 # Image Generation (Nano Banana)
 
 See the
-[Generate and edit images using Gemini](https://firebase.google.com/docs/ai-logic/generate-images-gemini.md.txt)
+[Generate and edit images using Gemini](https://firebase.google.com/docs/ai-logic/generate-images-gemini.md)
 guide for full details.
 
 Gemini Nano Banana (image-generation) models generate and edit images directly
@@ -18,12 +18,12 @@ regardless of the Gemini API provider.
 > [!WARNING] **Blaze plan required.** Image generation requires the Firebase
 > project to be on the pay-as-you-go Blaze pricing plan regardless of your
 > Gemini API provider. Always check the
-> [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
+> [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md)
 > for the currently supported Gemini Nano Banana model names.
 
 - **Model**: Use a dedicated Gemini Nano Banana model. General-use Gemini models
   do not generate images. Do NOT use Imagen models (they are all shut down).
-  [Migrate any Imagen code to use Gemini Nano Banana models.](https://firebase.google.com/docs/ai-logic/imagen-models-migration.md.txt)
+  [Migrate any Imagen code to use Gemini Nano Banana models.](https://firebase.google.com/docs/ai-logic/imagen-models-migration.md)
   Every snippet below uses the placeholder `<latest_supported_image_model>`;
   replace it with an applicable Gemini Nano Banana model from the models page.
 - **Response modality (required)**: The model must be configured with
@@ -57,7 +57,7 @@ regardless of the Gemini API provider.
   image", "update the image") and handle the no-image case in the UI.
 - Grounding with Google Search and structured output are supported on some
   Gemini Nano Banana models; check the
-  [official image generation guide](https://firebase.google.com/docs/ai-logic/generate-images-gemini.md.txt)
+  [official image generation guide](https://firebase.google.com/docs/ai-logic/generate-images-gemini.md)
   for feature support.
 
 ## Android (Kotlin)
@@ -78,7 +78,7 @@ import com.google.firebase.ai.type.ResponseModality
 import com.google.firebase.ai.type.generationConfig
 
 // Create a `GenerativeModel` instance with a Gemini model that supports image output.
-// [AGENT] Replace "<latest_supported_image_model>" with the latest Nano Banana model from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_image_model>" with the latest Nano Banana model from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
     modelName = "<latest_supported_image_model>",
     // Configure the model to respond with images only.
@@ -133,7 +133,7 @@ import FirebaseAILogic
 import UIKit
 
 // Create a `GenerativeModel` instance with a Gemini model that supports image output.
-// [AGENT] Replace "<latest_supported_image_model>" with the latest Nano Banana model from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_image_model>" with the latest Nano Banana model from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 let model = FirebaseAI.firebaseAI(backend: .googleAI()).generativeModel(
   modelName: "<latest_supported_image_model>",
   // Configure the model to respond with images only.
@@ -190,7 +190,7 @@ Create the model with `ResponseModalities.image` and read the bytes from
 import 'package:firebase_ai/firebase_ai.dart';
 
 // Create a `GenerativeModel` instance with a Gemini model that supports image output.
-// [AGENT] Replace '<latest_supported_image_model>' with the latest Nano Banana model from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace '<latest_supported_image_model>' with the latest Nano Banana model from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 final model = FirebaseAI.googleAI().generativeModel(
   model: '<latest_supported_image_model>',
   generationConfig: GenerationConfig(
@@ -267,7 +267,7 @@ for image-only output. To display the result, build a data URL from the part:
 import { getGenerativeModel, ResponseModality } from "firebase/ai";
 
 // Create a `GenerativeModel` instance with a Gemini model that supports image output.
-// [AGENT] Replace "<latest_supported_image_model>" with the latest Nano Banana model from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_image_model>" with the latest Nano Banana model from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 const model = getGenerativeModel(ai, {
   model: "<latest_supported_image_model>",
   // Configure the model for text and image output (drop ResponseModality.TEXT for image-only output)

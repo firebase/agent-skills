@@ -1,7 +1,7 @@
 # Function Calling (Tools)
 
 See the
-[Call functions using the Gemini API](https://firebase.google.com/docs/ai-logic/function-calling.md.txt)
+[Call functions using the Gemini API](https://firebase.google.com/docs/ai-logic/function-calling.md)
 guide for full details.
 
 Define functions that the model can request to execute to interact with external
@@ -36,7 +36,7 @@ The round trip is the same on every platform:
 Schema rules for the parameter declaration:
 
 - Schemas follow a subset of OpenAPI; see the
-  [official function calling guide](https://firebase.google.com/docs/ai-logic/function-calling.md.txt)
+  [official function calling guide](https://firebase.google.com/docs/ai-logic/function-calling.md)
   for the supported and unsupported schema attributes.
 - **All parameters are required by default.** Mark optional ones in the
   declaration's `optionalParameters` list on Android, iOS, and Flutter, or in
@@ -58,7 +58,7 @@ Behavior your app must accommodate:
   `AUTO` (default — model chooses between text and a call), `ANY` (forced
   function calling; optionally restrict to `allowedFunctionNames`), or `NONE`.
 - Function calling is supported by the general-use Gemini models; see
-  https://firebase.google.com/docs/ai-logic/function-calling.md.txt for the
+  https://firebase.google.com/docs/ai-logic/function-calling.md for the
   current model list and the details of `toolConfig`.
 
 This file uses one `fetchWeather(city, date)` example on every platform so the
@@ -108,7 +108,7 @@ val fetchWeatherTool = FunctionDeclaration(
 )
 
 // Step 3: provide the declaration when creating the model.
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
     modelName = "<latest_supported_model>",
     tools = listOf(Tool.functionDeclarations(listOf(fetchWeatherTool)))
@@ -170,7 +170,7 @@ let fetchWeatherDeclaration = FunctionDeclaration(
 )
 
 // Step 3: provide the declaration when creating the model.
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 let model = FirebaseAI.firebaseAI(backend: .googleAI()).generativeModel(
   modelName: "<latest_supported_model>",
   tools: [.functionDeclarations([fetchWeatherDeclaration])]
@@ -236,7 +236,7 @@ final fetchWeatherTool = FunctionDeclaration(
 );
 
 // Step 3: provide the declaration when creating the model.
-// [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 final model = FirebaseAI.googleAI().generativeModel(
   model: '<latest_supported_model>',
   tools: [Tool.functionDeclarations([fetchWeatherTool])],
@@ -305,7 +305,7 @@ const fetchWeatherTool = {
 // Step 3: provide the declaration when creating the model.
 // Initialize the Gemini Developer API backend service.
 const ai = getAI(app, { backend: new GoogleAIBackend() });
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 const model = getGenerativeModel(ai, {
   model: "<latest_supported_model>",
   tools: [fetchWeatherTool],
@@ -355,6 +355,6 @@ async function askWeather() {
   `FoundationModels` is imported). Use `tools: [.functionDeclarations([...])]`
   or `GenerativeModel.Tool`.
 - **Schema rejected by the API.** Remove unsupported schema attributes (see the
-  [official function calling guide](https://firebase.google.com/docs/ai-logic/function-calling.md.txt))
+  [official function calling guide](https://firebase.google.com/docs/ai-logic/function-calling.md))
   and declare optional fields through `optionalParameters` (Android, iOS,
   Flutter) or `Schema.object({ properties, optionalProperties })` (Web) instead.
