@@ -114,25 +114,37 @@ ______________________________________________________________________
 
 ### Text-Only Generation
 
+See the [Text Generation Guide](references/sdk/capabilities/text_generation.md)
+for single-turn `generateContent` on Android. For generation config and safety
+settings, see
+[Model Configuration & Safety Settings](#model-configuration--safety-settings).
+
 ### Multimodal (Text + Images/Audio/Video/PDF input)
 
 Firebase AI Logic allows Gemini models to analyze image files directly from your
 app. This enables features like creating captions, answering questions about
 images, detecting objects, and categorizing images. Beyond images, Gemini can
 analyze other media types like audio, video, and PDFs by passing them as inline
-data with their MIME type. For files larger than 20 megabytes (which can cause
-HTTP 413 errors as inline data), store them in Cloud Storage for Firebase and
-pass their URLs to the Gemini Developer API.
+data with their MIME type, with both `generateContent` and
+`generateContentStream`. For large files that exceed inline request size limits
+(which can cause HTTP 413 errors), store them in Cloud Storage for Firebase and
+pass their `gs://` URLs via `fileData` using the Agent Platform Gemini API
+(formerly branded Vertex AI, which requires the Blaze plan); see
+[Include large files using Cloud Storage](https://firebase.google.com/docs/ai-logic/solutions/cloud-storage.md.txt).
+See the
+[Multimodal Input Guide](references/sdk/capabilities/multimodal_input.md).
 
 ### Chat Session (Multi-turn)
 
-Maintain history automatically using `startChat`.
+Maintain history automatically using `startChat`. See the
+[Multi-Turn Chat Guide](references/sdk/capabilities/chat.md).
 
 ### Streaming Responses
 
 To improve the user experience by showing partial results as they arrive (like a
 typing effect), use `generateContentStream` instead of `generateContent` for
-faster display of results.
+faster display of results. See the
+[Streaming Responses Guide](references/sdk/capabilities/streaming.md).
 
 ### Text-to-Speech (TTS) Generation
 
@@ -165,9 +177,15 @@ snippets for Android (Kotlin).
 > [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt)
 > for the currently supported image generation (Nano Banana) model names.
 
-- Requires an upgraded Blaze pay-as-you-go billing plan.
+- Requires the Firebase project to be on the pay-as-you-go Blaze pricing plan.
+- See the
+  [Image Generation Guide](references/sdk/capabilities/image_generation.md).
 
 ### Search Grounding with the built in googleSearch tool
+
+Ground model responses in live Google Search results with the built-in
+`googleSearch` tool. See the
+[Search Grounding Guide](references/sdk/capabilities/search_grounding.md).
 
 ______________________________________________________________________
 
@@ -175,13 +193,22 @@ ______________________________________________________________________
 
 ### Structured Output (JSON)
 
-Enforce a specific JSON schema for the response.
+Enforce a specific JSON schema for the response. See the
+[Structured Output Guide](references/sdk/capabilities/structured_output.md).
+
+### Function Calling (Tools)
+
+Define custom tools (`FunctionDeclaration`) that the model can request your app
+to execute. See the
+[Function Calling Guide](references/sdk/capabilities/function_calling.md).
 
 ### On-Device AI (Hybrid)
 
 Hybrid inference runs prompts with an on-device model when one is available and
 falls back to a cloud-hosted model otherwise (or vice versa). More info in the
-[hybrid and on-device documentation](https://firebase.google.com/docs/ai-logic/hybrid.md.txt).
+[hybrid and on-device documentation](https://firebase.google.com/docs/ai-logic/hybrid.md.txt)
+and in the
+[On-Device & Hybrid Inference Guide](references/sdk/capabilities/on_device_hybrid.md).
 
 ______________________________________________________________________
 
@@ -289,6 +316,15 @@ ______________________________________________________________________
 ## References
 
 - [Android (Kotlin) SDK setup](references/sdk/setup/android_setup.md)
+- [Text generation](references/sdk/capabilities/text_generation.md)
+- [Multimodal input (images, audio, video, PDF)](references/sdk/capabilities/multimodal_input.md)
+- [Multi-turn chat](references/sdk/capabilities/chat.md)
+- [Streaming responses](references/sdk/capabilities/streaming.md)
+- [Structured output (JSON Schema)](references/sdk/capabilities/structured_output.md)
+- [Function calling (tools)](references/sdk/capabilities/function_calling.md)
+- [Search grounding (googleSearch)](references/sdk/capabilities/search_grounding.md)
+- [Image generation (Nano Banana)](references/sdk/capabilities/image_generation.md)
+- [On-device & hybrid inference](references/sdk/capabilities/on_device_hybrid.md)
 - [Client-side Text-to-Speech (TTS) generation](references/sdk/capabilities/text_to_speech.md)
 - **Firebase AI Logic Official Documentation**
   - **Documentation index (`llms.txt`)**: Use your web-fetching tooling to read

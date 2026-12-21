@@ -1,6 +1,6 @@
 ---
 name: firebase-crashlytics
-description: Comprehensive guide for Firebase Crashlytics on Android, including provisioning and SDK usage. Use this skill when the user needs help setting up Crashlytics, adding crash reporting, or using the Crashlytics SDK in their Android application.
+description: Comprehensive guide for Firebase Crashlytics on Android, including provisioning, SDK setup, and crash/error monitoring. Use this skill when the user asks about Crashlytics, adding crash reporting, error observability, client telemetry, client observability, symbol uploads, or using the Crashlytics SDK in their Android application.
 compatibility: This skill is best used with the Firebase CLI, but does not require it. Firebase CLI can be accessed through `npx -y firebase-tools@latest`.
 metadata:
   author: Google LLC
@@ -10,14 +10,17 @@ metadata:
 # Crashlytics
 
 This skill provides a complete guide for getting started with Crashlytics on
-Android. Crash data collected from client applications can be read
-using the MCP server in the Firebase CLI.
+Android. Crash data collected from client applications can be read directly
+using the Firebase CLI (`crashlytics:reports:list`, `crashlytics:reports:get`,
+`crashlytics:issues:get`, `crashlytics:events:list`, `crashlytics:events:get`)
+or using the MCP server in the Firebase CLI.
 
 ## Prerequisites
 
 Provisioning Crashlytics requires both a Firebase project and an Android
-Firebase app. To read the data collected by Crashlytics, install the
-MCP server in the Firebase CLI. See the `firebase-basics` skill for references.
+Firebase app. To read Crashlytics data from your terminal or agent, use the
+Firebase CLI directly (`npx -y firebase-tools@latest`) or install the MCP server
+in the Firebase CLI. See the `firebase-basics` skill for references.
 
 ## SDK Setup
 
