@@ -1,6 +1,24 @@
 # On-Device & Hybrid Inference
 
+See the
+[Hybrid and on-device inference](https://firebase.google.com/docs/ai-logic/hybrid.md.txt)
+guide for full details.
+
+Reach for hybrid inference when a feature benefits from on-device execution
+(enhanced privacy, local context, inference at no cost, offline use) while still
+reaching every user through the cloud fallback. Android uses Firebase AI Logic's
+`InferenceMode` APIs with Gemini Nano.
+
 ## Android (Kotlin)
+
+Official documentation:
+[Get started with hybrid inference on Android](https://firebase.google.com/docs/ai-logic/hybrid/android/get-started.md.txt)
+(see this guide for supported/unsupported on-device features and device
+requirements).
+
+> [!WARNING] **Experimental on Android.** Hybrid inference on Android uses
+> `@PublicPreviewAPI` in `firebase-ai` + `firebase-ai-ondevice` and may change
+> in backwards-incompatible ways.
 
 > [!IMPORTANT] **[AGENT] RESOLVING THE SDK VERSION DETERMINISTICALLY** Before
 > adding dependencies, query the latest available versions directly from the
@@ -27,10 +45,11 @@ dependencies {
 }
 ```
 
-Opt in to `@PublicPreviewAPI`, configure
-`OnDeviceConfig(mode = InferenceMode.PREFER_ON_DEVICE)`, optionally ensure the
-on-device model is downloaded via `model.onDeviceExtension`, and check
-`response.inferenceSource`:
+Opt in to `@PublicPreviewAPI`, configure `OnDeviceConfig(mode = ...)` (choose
+`InferenceMode.PREFER_ON_DEVICE`, `ONLY_ON_DEVICE`, `PREFER_IN_CLOUD`, or
+`ONLY_IN_CLOUD`), optionally check/download the on-device model via
+`model.onDeviceExtension`, and inspect `response.inferenceSource`
+(`InferenceSource.ON_DEVICE` vs `InferenceSource.IN_CLOUD`):
 
 ```kotlin
 import com.google.firebase.Firebase
@@ -76,3 +95,18 @@ suspend fun runHybridGeneration() {
     Log.d(TAG, "Source: ${response.inferenceSource} (onDevice=$usedOnDevice): ${response.text}")
 }
 ```
+
+### Android Troubleshooting
+
+- **`OnDeviceModelStatus.UNAVAILABLE` or `model.onDeviceExtension` is `null`**:
+  `UNAVAILABLE` means the device does not support AICore / Gemini Nano; with
+  `PREFER_ON_DEVICE`, requests automatically fall back to the cloud model. If
+  `model.onDeviceExtension` is `null`,
+  `com.google.firebase:firebase-ai-ondevice` is missing from `dependencies`.
+- **Requests unexpectedly run in the cloud or `ONLY_ON_DEVICE` throws**:
+  `PREFER_ON_DEVICE` falls back to the cloud when Gemini Nano is unavailable or
+  when a request uses a cloud-only feature (such as audio/PDF/URL inputs,
+  multi-turn chat, or tools). `ONLY_ON_DEVICE` throws when the on-device model
+  is unavailable or the input is unsupported, and may silently drop unsupported
+  fields like `tools` — use `ONLY_IN_CLOUD` for features that require the cloud
+  and check `response.inferenceSource`.
