@@ -1,7 +1,7 @@
 # Structured Output (JSON)
 
 See the
-[Generate structured output (JSON and enums)](https://firebase.google.com/docs/ai-logic/generate-structured-output.md.txt)
+[Generate structured output (JSON and enums)](https://firebase.google.com/docs/ai-logic/generate-structured-output.md)
 guide for full details.
 
 The Gemini API returns unstructured text by default. When your app needs to
@@ -12,7 +12,7 @@ called "JSON mode" or "controlled generation". It works with text-only prompts
 and with multimodal requests (images, audio, video, PDF input), and the same
 mechanism with `text/x.enum` constrains classification tasks to a fixed set of
 labels. Supported by the general-use Gemini models; check
-[the models list](https://firebase.google.com/docs/ai-logic/models.md.txt).
+[the models list](https://firebase.google.com/docs/ai-logic/models.md).
 
 ## Configuration
 
@@ -38,7 +38,7 @@ labels. Supported by the general-use Gemini models; check
 - **Supported schema fields**: the model silently ignores schema fields it
   doesn't support, so validate the parsed JSON in code instead of relying on
   extra constraints. See the
-  [official structured output guide](https://firebase.google.com/docs/ai-logic/generate-structured-output.md.txt)
+  [official structured output guide](https://firebase.google.com/docs/ai-logic/generate-structured-output.md)
   for the supported schema fields and JSON Schema options per SDK.
 - **Limits**: the response schema counts toward the model's input token limit,
   so keep schemas as small as the task allows.
@@ -80,7 +80,7 @@ val jsonSchema = Schema.obj(
     ))
 )
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
     modelName = "<latest_supported_model>",
     // In the generation config, set the `responseMimeType` to `application/json`
@@ -130,7 +130,7 @@ let jsonSchema = Schema.object(
 
 let ai = FirebaseAI.firebaseAI(backend: .googleAI())
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 let model = ai.generativeModel(
   modelName: "<latest_supported_model>",
   // In the generation config, set the `responseMIMEType` to `application/json`
@@ -176,7 +176,7 @@ final jsonSchema = Schema.object(
   },
 );
 
-// [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 final model = FirebaseAI.googleAI().generativeModel(
   model: '<latest_supported_model>',
   // In the generation config, set the `responseMimeType` to `application/json`
@@ -223,7 +223,7 @@ const jsonSchema = Schema.object({
   },
 });
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 const jsonModel = getGenerativeModel(ai, {
   model: "<latest_supported_model>",
   generationConfig: {
@@ -250,7 +250,7 @@ console.log(data.characters);
   unless listed in `optionalProperties`; the model silently ignores unsupported
   schema fields, so express constraints with supported fields and clear
   descriptions (see the
-  [official structured output guide](https://firebase.google.com/docs/ai-logic/generate-structured-output.md.txt)).
+  [official structured output guide](https://firebase.google.com/docs/ai-logic/generate-structured-output.md)).
 - **Error when `optionalProperties` references an unknown key.** `Schema.obj`
   (Android throws `IllegalArgumentException`), `Schema.object` (iOS triggers
   `fatalError`, Web throws `AIError` `INVALID_SCHEMA`) validate that every name

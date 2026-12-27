@@ -1,7 +1,7 @@
 # Grounding with Google Search
 
 See the
-[Grounding with Google Search](https://firebase.google.com/docs/ai-logic/grounding-google-search.md.txt)
+[Grounding with Google Search](https://firebase.google.com/docs/ai-logic/grounding-google-search.md)
 guide for full details.
 
 Grounding with Google Search connects a Gemini model to real-time, publicly
@@ -19,7 +19,7 @@ queries, and returns a "grounded result" whose Search Suggestions and sources
 - **Provider and models**: available with the Gemini Developer API and the Agent
   Platform Gemini API (formerly branded Vertex AI). Check the
   [supported models list](https://firebase.google.com/docs/ai-logic/grounding-google-search#supported-models)
-  and [the models list](https://firebase.google.com/docs/ai-logic/models.md.txt)
+  and [the models list](https://firebase.google.com/docs/ai-logic/models.md)
   to pick a supported model (do not use deprecated models).
 - **Enabling it**: pass the Google Search tool in the model's `tools` when you
   create the `GenerativeModel` — `Tool.googleSearch()` on Android and Flutter,
@@ -99,7 +99,7 @@ import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.Tool
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
     modelName = "<latest_supported_model>",
     // Provide Google Search as a tool that the model can use to generate its response
@@ -140,7 +140,7 @@ import FirebaseAILogic
 
 let ai = FirebaseAI.firebaseAI(backend: .googleAI())
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 let model = ai.generativeModel(
   modelName: "<latest_supported_model>",
   // Provide Google Search as a tool that the model can use to generate its response.
@@ -180,7 +180,7 @@ plugin (for example `webview_flutter`).
 ```dart
 import 'package:firebase_ai/firebase_ai.dart';
 
-// [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 final model = FirebaseAI.googleAI().generativeModel(
   model: '<latest_supported_model>',
   // Provide Google Search as a tool that the model can use to generate its response.
@@ -225,7 +225,7 @@ with the host page (it already includes its CSS).
 ```javascript
 import { getGenerativeModel } from "firebase/ai";
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 const model = getGenerativeModel(ai, {
   model: "<latest_supported_model>",
   // Provide Google Search as a tool that the model can use to generate its response

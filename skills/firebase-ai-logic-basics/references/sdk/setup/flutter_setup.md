@@ -1,7 +1,7 @@
 # Flutter Setup for Firebase AI Logic
 
 Official documentation:
-[Get started with Firebase AI Logic on Flutter](https://firebase.google.com/docs/ai-logic/get-started.md.txt)
+[Get started with Firebase AI Logic on Flutter](https://firebase.google.com/docs/ai-logic/get-started.md)
 
 This guide covers how to integrate Firebase AI Logic (Gemini API) into your
 Flutter applications.
@@ -25,7 +25,7 @@ Flutter applications.
 > Gemini API; `auth:` / `appCheck:` were deprecated in `firebase_ai` v3.12.0,
 > `FirebaseAI.vertexAI()` in v3.15.0, and all three were removed in v5.0.0). See
 > the
-> [migration guide](https://firebase.google.com/docs/ai-logic/migrate-to-latest-sdk.md.txt).
+> [migration guide](https://firebase.google.com/docs/ai-logic/migrate-to-latest-sdk.md).
 
 ## Installation
 
@@ -64,7 +64,7 @@ void main() async {
 Use `FirebaseAI.googleAI` for the **Gemini Developer API**.
 
 > [!IMPORTANT] **Model Selection:** Always actively fetch or read
-> [Firebase AI Logic Models](https://firebase.google.com/docs/ai-logic/models.md.txt)
+> [Firebase AI Logic Models](https://firebase.google.com/docs/ai-logic/models.md)
 > to determine a currently supported model ID before writing code. Never guess a
 > model name from memory, and do **NOT** use retired or deprecated models—always
 > consult the official models documentation above.
@@ -81,7 +81,7 @@ Future<String> generateText(String prompt) async {
     useLimitedUseAppCheckTokens: true,
   );
   
-  // [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+  // [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
   final model = googleAI.generativeModel(model: '<latest_supported_model>');
 
   final response = await model.generateContent([Content.text(prompt)]);
@@ -102,7 +102,7 @@ removed in `v5.0.0`).
 For production builds, configure the official attestation providers (Play
 Integrity, App Attest or DeviceCheck, and reCAPTCHA Enterprise). Learn more
 about
-[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md).
 
 For App Check debug tokens during local development and CI/CD, activate the
 debug providers right after `Firebase.initializeApp()` (the `firebase_app_check`
@@ -130,7 +130,7 @@ if (kDebugMode) {
 - Only use the debug providers in debug builds, as gated by `kDebugMode` above.
 - **App Check enforcement and replay protection**: Firebase AI Logic requires
   Firebase App Check to be enforced (learn about
-  [using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt));
+  [using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md));
   if App Check is not configured in your app and enforced in the Firebase
   console, requests fail with `HTTP 403`. In addition, when **replay
   protection** is enforced, pass `useLimitedUseAppCheckTokens: true` to

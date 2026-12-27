@@ -1,7 +1,7 @@
 # Firebase AI Logic iOS Setup Guide
 
 Official documentation:
-[Get started with Firebase AI Logic on Apple platforms](https://firebase.google.com/docs/ai-logic/get-started.md.txt)
+[Get started with Firebase AI Logic on Apple platforms](https://firebase.google.com/docs/ai-logic/get-started.md)
 
 First, ensure you have initialized the Firebase App and added
 `GoogleService-Info.plist` (see `firebase-basics` skill).
@@ -23,7 +23,7 @@ Xcode project.
 > point. If the app still links `FirebaseVertexAI` or `FirebaseAI`, or calls
 > `VertexAI.vertexAI()`, migrate it; do not generate new code against the old
 > library. See the
-> [migration guide](https://firebase.google.com/docs/ai-logic/migrate-to-latest-sdk.md.txt).
+> [migration guide](https://firebase.google.com/docs/ai-logic/migrate-to-latest-sdk.md).
 
 ```swift
 import FirebaseAILogic
@@ -35,7 +35,7 @@ let ai = FirebaseAI.firebaseAI(
     useLimitedUseAppCheckTokens: true
 )
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 let model = ai.generativeModel(modelName: "<latest_supported_model>")
 ```
 
@@ -49,7 +49,7 @@ location, and `.vertexAI()` was removed in v13.0.0).
 ### App Check Enforcement and Replay Protection
 
 Firebase AI Logic requires Firebase App Check to be enforced (learn about
-[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt)).
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md)).
 If App Check is not configured in your app and enforced in the Firebase console,
 requests fail with `HTTP 403`.
 
@@ -84,7 +84,7 @@ import FirebaseAILogic
 @MainActor
 @Observable
 final class AIViewModel {
-    // [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+    // [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
     @ObservationIgnored
     private lazy var model = FirebaseAI.firebaseAI(
         backend: .googleAI(),
@@ -141,7 +141,7 @@ struct AIView: View {
 
 For production builds, configure an official Apple attestation provider (App
 Attest or DeviceCheck). Learn more about
-[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md.txt).
+[using App Check to help protect Firebase AI Logic](https://firebase.google.com/docs/ai-logic/app-check.md).
 
 For App Check debug tokens during local development and CI/CD, add the
 `FirebaseAppCheck` product to the app target (with the `xcode-project-setup`

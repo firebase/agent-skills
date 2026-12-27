@@ -1,7 +1,7 @@
 # Text Generation
 
 Official documentation:
-[Generate text using the Gemini API](https://firebase.google.com/docs/ai-logic/generate-text.md.txt)
+[Generate text using the Gemini API](https://firebase.google.com/docs/ai-logic/generate-text.md)
 
 Text generation is the most basic Firebase AI Logic capability: send a text-only
 prompt to a Gemini model with `generateContent` and read the generated text from
@@ -27,7 +27,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
     modelName = "<latest_supported_model>"
 )
@@ -53,7 +53,7 @@ for that pattern).
 ```swift
 import FirebaseAILogic
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 let model = FirebaseAI.firebaseAI(backend: .googleAI()).generativeModel(
   modelName: "<latest_supported_model>"
 )
@@ -80,7 +80,7 @@ import 'package:firebase_ai/firebase_ai.dart';
 Future<String> generateText(String prompt) async {
   final googleAI = FirebaseAI.googleAI();
 
-  // [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+  // [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
   final model = googleAI.generativeModel(
     model: '<latest_supported_model>',
   );
@@ -106,7 +106,7 @@ import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
 // Initialize the Gemini Developer API backend service.
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 const model = getGenerativeModel(ai, { model: "<latest_supported_model>" });
 
 async function generateText(prompt) {

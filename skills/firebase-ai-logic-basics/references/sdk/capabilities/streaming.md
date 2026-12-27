@@ -1,7 +1,7 @@
 # Streaming Responses
 
 See the
-[Stream the response](https://firebase.google.com/docs/ai-logic/generate-text.md.txt)
+[Stream the response](https://firebase.google.com/docs/ai-logic/generate-text.md)
 guide for full details.
 
 Streaming returns the model's output as a sequence of partial responses instead
@@ -63,7 +63,7 @@ lifecycleScope.launch {
 ```swift
 import FirebaseAILogic
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 let model = FirebaseAI.firebaseAI(backend: .googleAI()).generativeModel(modelName: "<latest_supported_model>")
 
 // Provide a prompt that contains text
@@ -97,7 +97,7 @@ consume it with `await for`:
 ```dart
 import 'package:firebase_ai/firebase_ai.dart';
 
-// [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace '<latest_supported_model>' with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 final model = FirebaseAI.googleAI().generativeModel(model: '<latest_supported_model>');
 
 // Provide a prompt that contains text
@@ -135,7 +135,7 @@ import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
 // Initialize the Gemini Developer API backend service.
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 
-// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md.txt (do not use deprecated models)
+// [AGENT] Replace "<latest_supported_model>" with the latest model applicable for the use case from https://firebase.google.com/docs/ai-logic/models.md (do not use deprecated models)
 const model = getGenerativeModel(ai, { model: "<latest_supported_model>" });
 
 async function streamResponse(prompt) {

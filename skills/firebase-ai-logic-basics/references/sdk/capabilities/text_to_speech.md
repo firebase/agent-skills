@@ -17,7 +17,7 @@ Always specify a dedicated Gemini TTS model when generating audio:
 | `gemini-3.1-flash-tts-preview` | Low-latency speech synthesis (preview); supports single- and multi-speaker output. |
 
 > [!WARNING] Always verify currently supported model availability in the
-> [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md.txt).
+> [Firebase AI Logic Models documentation](https://firebase.google.com/docs/ai-logic/models.md).
 
 ______________________________________________________________________
 
