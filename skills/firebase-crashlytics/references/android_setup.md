@@ -180,4 +180,4 @@ ______________________________________________________________________
 
 Customize reports to help better understand what's happening in the app and the
 circumstances around events reported to Crashlytics. See
-https://firebase.google.com/docs/crashlytics/android/customize-crash-reports.md.txt.
+https://firebase.google.com/docs/crashlytics/android/customize-crash-reports.md.

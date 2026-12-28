@@ -41,7 +41,7 @@ These changes are made to the Android project's Gradle files.
 Google Analytics for Firebase is highly recommended as it enables conditional
 targeting based on user properties and audiences. Additional manual setup for
 Google Analytics is required (see "Before you begin" in
-https://firebase.google.com/docs/analytics/android/get-started.md.txt)
+https://firebase.google.com/docs/analytics/android/get-started.md)
 
 In the **module (app-level)** `build.gradle.kts` (usually
 `<project>/<app-module>/build.gradle.kts`), add the dependencies for Firebase
