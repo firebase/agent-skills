@@ -34,6 +34,8 @@ Complete these setup steps before proceeding:
             [references/setup/cursor.md](references/setup/cursor.md)
         -   **GitHub Copilot**: Review
             [references/setup/github_copilot.md](references/setup/github_copilot.md)
+        -   **Rovo CLI**: Review
+            [references/setup/rovo.md](references/setup/rovo.md)
         -   **Other Agents**: Review
             [references/setup/other_agents.md](references/setup/other_agents.md)
 
@@ -82,6 +84,7 @@ Adhere to these principles:
    - **Gemini CLI**: Follow [references/refresh/gemini-cli.md](references/refresh/gemini-cli.md)
    - **Claude Code**: Follow [references/refresh/claude.md](references/refresh/claude.md)
    - **Cursor**: Follow [references/refresh/other-agents.md](references/refresh/other-agents.md)
+   - **Rovo CLI**: Follow [references/refresh/other-agents.md](references/refresh/other-agents.md) with `rovodev` as the agent name.
    - **Others**: Follow [references/refresh/other-agents.md](references/refresh/other-agents.md)
 6. **Automate Config File Retrieval:** When setting up iOS or Android apps, do NOT direct users to the Firebase Console to download `google-services.json` or `GoogleService-Info.plist`. Instead, use the Firebase CLI to fetch the config programmatically:
    - For Android: `npx -y firebase-tools@latest apps:sdkconfig ANDROID <APP_ID> --project <PROJECT_ID>`
