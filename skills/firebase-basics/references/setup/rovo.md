@@ -15,7 +15,7 @@ set. For a personal installation, run the following command. For a project
 installation, omit `--global`.
 
 ```bash
-npx -y skills@latest add firebase/agent-skills --agent rovodev --skill "*" --global
+npx -y skills@latest add firebase/agent-skills --agent rovodev --skill "*" --global --yes
 ```
 
 Repeat the list command for the chosen scope and check that Firebase skills
